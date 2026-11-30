@@ -20,33 +20,32 @@
 <body class="pb-24 select-none text-slate-800">
 
   <!-- PANTALLA DE BLOQUEO CON PIN 8788 -->
-  <div id="lockScreen" class="fixed inset-0 bg-navy z-50 flex flex-col items-center justify-center p-6 text-white">
+  <div id="pantalla-pin" class="fixed inset-0 bg-navy z-50 flex flex-col items-center justify-center p-6 text-white">
     <img src="logo.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/53/53283.png'" class="w-24 h-24 rounded-full border-4 border-gold bg-white object-cover mb-4 shadow-xl">
     <h1 class="font-stadium text-2xl uppercase tracking-wider text-gold">La Casa del Hincha</h1>
     <p class="text-xs text-slate-300 mb-6">Ingresa el PIN de Acceso</p>
     
     <div class="flex gap-3 mb-6">
-      <div id="dot1" class="w-4 h-4 rounded-full border-2 border-amber-400"></div>
-      <div id="dot2" class="w-4 h-4 rounded-full border-2 border-amber-400"></div>
-      <div id="dot3" class="w-4 h-4 rounded-full border-2 border-amber-400"></div>
-      <div id="dot4" class="w-4 h-4 rounded-full border-2 border-amber-400"></div>
+      <div id="dot1" class="w-4 h-4 rounded-full border-2 border-amber-400 transition"></div>
+      <div id="dot2" class="w-4 h-4 rounded-full border-2 border-amber-400 transition"></div>
+      <div id="dot3" class="w-4 h-4 rounded-full border-2 border-amber-400 transition"></div>
+      <div id="dot4" class="w-4 h-4 rounded-full border-2 border-amber-400 transition"></div>
     </div>
 
     <div class="grid grid-cols-3 gap-3 max-w-[260px] w-full">
-      <button type="button" onclick="ingresarDigito('1')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">1</button>
-      <button type="button" onclick="ingresarDigito('2')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">2</button>
-      <button type="button" onclick="ingresarDigito('3')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">3</button>
-      <button type="button" onclick="ingresarDigito('4')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">4</button>
-      <button type="button" onclick="ingresarDigito('5')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">5</button>
-      <button type="button" onclick="ingresarDigito('6')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">6</button>
-      <button type="button" onclick="ingresarDigito('7')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">7</button>
-      <button type="button" onclick="ingresarDigito('8')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">8</button>
-      <button type="button" onclick="ingresarDigito('9')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">9</button>
-      <button type="button" onclick="borrarPin()" class="bg-red-900/50 text-red-200 font-bold text-sm py-3.5 rounded-2xl border border-red-500/30">Borrar</button>
-      <button type="button" onclick="ingresarDigito('0')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-3.5 rounded-2xl border border-white/15">0</button>
-      <button type="button" onclick="verificarPin()" class="bg-emerald-600 text-white font-bold text-sm py-3.5 rounded-2xl">OK</button>
+      <button type="button" onclick="presionarPin('1')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">1</button>
+      <button type="button" onclick="presionarPin('2')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">2</button>
+      <button type="button" onclick="presionarPin('3')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">3</button>
+      <button type="button" onclick="presionarPin('4')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">4</button>
+      <button type="button" onclick="presionarPin('5')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">5</button>
+      <button type="button" onclick="presionarPin('6')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">6</button>
+      <button type="button" onclick="presionarPin('7')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">7</button>
+      <button type="button" onclick="presionarPin('8')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">8</button>
+      <button type="button" onclick="presionarPin('9')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">9</button>
+      <button type="button" onclick="borrarPin()" class="bg-red-900/60 active:bg-red-700 text-xs font-bold uppercase py-4 rounded-2xl border border-red-400/20">Borrar</button>
+      <button type="button" onclick="presionarPin('0')" class="bg-white/10 active:bg-amber-500 active:text-slate-900 font-stadium text-2xl py-4 rounded-2xl border border-white/10 transition">0</button>
+      <button type="button" onclick="verificarPin()" class="bg-emerald-600 active:bg-emerald-500 text-xs font-bold uppercase py-4 rounded-2xl">OK</button>
     </div>
-    <p id="pinError" class="text-red-400 text-xs mt-4 font-semibold hidden">PIN incorrecto. Intenta nuevamente.</p>
   </div>
 
   <!-- ENCABEZADO ESTILO CLUB DEPORTIVO -->
@@ -59,9 +58,11 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button type="button" onclick="bloquearApp()" title="Bloquear" class="bg-white/10 text-amber-300 p-2 rounded-xl text-xs border border-white/20">🔒</button>
+      <button type="button" onclick="bloquearApp()" title="Bloquear pantalla" class="bg-white/10 hover:bg-white/20 text-white text-xs p-2 rounded-xl border border-white/15">
+        🔒
+      </button>
       <button type="button" onclick="descargarCSV()" class="bg-amber-500 hover:bg-amber-400 text-slate-900 text-xs px-3 py-2 rounded-xl font-bold shadow active:scale-95 transition">
-        📥 CSV
+        📥 Excel
       </button>
     </div>
   </header>
@@ -122,7 +123,7 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 mb-2">
-          <input type="text" id="movConcepto" placeholder="Detalle (Ej: 3 bielas + 2 papipollos)" class="col-span-2 border rounded-xl p-2.5 text-sm">
+          <input type="text" id="movConcepto" placeholder="Detalle (Ej: 3 bielas + 2 salchipapas)" class="col-span-2 border rounded-xl p-2.5 text-sm">
           <input type="number" id="movMonto" step="0.01" placeholder="$ Monto" class="border rounded-xl p-2.5 text-sm font-bold">
           <select id="movMetodo" class="border rounded-xl p-2.5 text-sm bg-white font-semibold">
             <option value="efectivo">💵 Efectivo</option>
@@ -139,7 +140,7 @@
       <!-- Cierre -->
       <section class="bg-navy text-white p-4 rounded-2xl shadow border border-amber-500/40">
         <h2 class="font-stadium text-lg uppercase text-gold mb-1">🏁 Pitazo Final (Cierre del Día)</h2>
-        <p class="text-xs text-slate-300 mb-3">Envía el marcador final de efectivo, banco y fiados a los celulares.</p>
+        <p class="text-xs text-slate-300 mb-3">Envía el marcador final de efectivo, banco y fiados al celular de tu socio.</p>
         <button type="button" onclick="notificarCierre()" class="w-full bg-amber-500 text-slate-900 font-bold py-2.5 rounded-xl text-sm shadow active:scale-95">
           📲 Enviar Cierre por Notificación Push
         </button>
@@ -149,12 +150,11 @@
     <!-- PESTAÑA 2: INVENTARIO Y PRÓXIMO FIN DE SEMANA -->
     <div id="tab-inventario" class="hidden space-y-4">
       
-      <!-- Inventario Actual -->
       <section class="bg-white p-4 rounded-2xl shadow-sm border-t-4 border-[#0B2545]">
         <h2 class="font-stadium text-lg uppercase text-[#0B2545] mb-1">📦 Inventario Actual en Kiosko</h2>
-        <p class="text-xs text-slate-500 mb-3">Controla lo que sobra al cerrar el domingo para la próxima fecha.</p>
+        <p class="text-xs text-slate-500 mb-3">Controla lo que sobra al cerrar el domingo para saber con qué arrancar la próxima fecha.</p>
         <div class="flex gap-2 mb-3">
-          <input type="text" id="invProducto" placeholder="Producto (Ej: Pan, Salchichas)" class="w-2/3 border rounded-xl p-2.5 text-sm">
+          <input type="text" id="invProducto" placeholder="Producto (Ej: Salchichas, Jabón)" class="w-2/3 border rounded-xl p-2.5 text-sm">
           <input type="number" id="invCantidad" placeholder="Cant." class="w-1/3 border rounded-xl p-2.5 text-sm font-bold">
         </div>
         <button type="button" onclick="agregarInventario()" class="w-full bg-[#0B2545] text-white font-bold py-2.5 rounded-xl text-sm shadow">
@@ -163,23 +163,22 @@
         <ul id="listaInventario" class="divide-y mt-3 text-sm"></ul>
       </section>
 
-      <!-- Recordatorio de Compras Próximo Fin de Semana con Fecha y Hora -->
       <section class="bg-white p-4 rounded-2xl shadow-sm border-t-4 border-crimson">
         <div class="flex justify-between items-center mb-2">
           <h2 class="font-stadium text-lg uppercase text-crimson">🗓️ Compras Próximo Finde</h2>
-          <button type="button" onclick="notificarListaCompras()" class="bg-red-100 text-red-800 text-xs font-bold px-2.5 py-1.5 rounded-lg">
+          <button type="button" onclick="notificarListaComprasAhora()" class="bg-red-100 text-red-800 text-xs font-bold px-2.5 py-1.5 rounded-lg">
             🔔 Enviar Ahora
           </button>
         </div>
-        <p class="text-xs text-slate-500 mb-3">Programa día y hora exacta para que llegue la alerta push a ambos celulares.</p>
+        <p class="text-xs text-slate-500 mb-3">Programa el producto, el día y la hora exacta para recibir la alerta en ambos celulares.</p>
         <div class="space-y-2 mb-3">
           <input type="text" id="compraProducto" placeholder="Ej: 4 jabas de cerveza, 5kg papas" class="w-full border rounded-xl p-2.5 text-sm">
           <div>
-            <label class="text-[11px] font-bold text-slate-500 block mb-1">Día y Hora de la Notificación Push:</label>
+            <label class="text-[11px] font-bold text-slate-500 block mb-1">⏰ Día y Hora de Alerta Push:</label>
             <input type="datetime-local" id="compraFechaHora" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50 font-semibold">
           </div>
           <button type="button" onclick="agregarCompra()" class="w-full bg-crimson text-white font-bold py-2.5 rounded-xl text-sm shadow">
-            ⏰ Programar Alerta de Compra
+            + Agendar y Programar Alerta Push
           </button>
         </div>
         <ul id="listaCompras" class="divide-y text-sm"></ul>
@@ -198,7 +197,7 @@
             <input type="number" id="fiadoMonto" step="0.01" placeholder="$ Monto" class="w-1/3 border rounded-xl p-2.5 text-sm font-bold">
           </div>
           <button type="button" onclick="agregarFiado()" class="w-full bg-amber-500 text-slate-900 font-bold py-3 rounded-xl text-sm shadow">
-            + Anotar y Notificar Fiado 🔔
+            + Anotar Cuenta Pendiente
           </button>
         </div>
       </section>
@@ -211,19 +210,19 @@
 
     <!-- PESTAÑA 4: HISTORIAL SEMANAL -->
     <div id="tab-historial" class="hidden space-y-4">
-      <section class="bg-white p-4 rounded-2xl shadow-sm border-t-4 border-amber-500">
+      <section class="bg-white p-4 rounded-2xl shadow-sm border-t-4 border-emerald-600">
         <div class="flex justify-between items-center mb-2">
-          <h2 class="font-stadium text-lg uppercase text-[#0B2545]">🏆 Historial de Fechas</h2>
-          <button type="button" onclick="descargarHistorialCompleto()" class="bg-[#0B2545] text-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg shadow">
+          <h2 class="font-stadium text-lg uppercase text-[#0B2545]">🏆 Historial de Jornadas</h2>
+          <button type="button" onclick="descargarHistorialCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
             📥 Descargar Todo
           </button>
         </div>
-        <p class="text-xs text-slate-500 mb-3">Registro acumulado de fines de semana archivados desde Ajustes.</p>
+        <p class="text-xs text-slate-500 mb-3">Registro acumulado semana a semana de tus cierres de fin de semana.</p>
         <div id="listaHistorial" class="space-y-3"></div>
       </section>
     </div>
 
-    <!-- PESTAÑA 5: CONFIGURACIÓN -->
+    <!-- PESTAÑA 5: AJUSTES -->
     <div id="tab-config" class="hidden space-y-4">
       <section class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border-t-4 border-[#0B2545]">
         <h2 class="font-stadium text-lg uppercase text-[#0B2545]">⚙️ Notificaciones Push (Android)</h2>
@@ -234,95 +233,123 @@
       </section>
 
       <section class="bg-white p-4 rounded-2xl shadow-sm space-y-2 border-t-4 border-crimson">
-        <h2 class="font-stadium text-lg uppercase text-crimson">🔄 Cerrar y Archivar Fin de Semana</h2>
-        <p class="text-xs text-slate-500">Guarda el resumen de esta jornada en el <b>Historial</b> y reinicia la caja en $0.00 para la próxima fecha. <b>Mantiene intactos tu Inventario, Compras y Fiados.</b></p>
-        <button type="button" onclick="archivarYReiniciar()" class="w-full bg-crimson text-white font-bold py-3 rounded-xl text-xs shadow">💾 Archivar Jornada y Reiniciar Caja</button>
+        <h2 class="font-stadium text-lg uppercase text-crimson">🔄 Cerrar Semana y Nueva Fecha</h2>
+        <p class="text-xs text-slate-500">Guarda el resumen de esta jornada en el <b>Historial</b> y reinicia la caja y movimientos en $0.00 para arrancar un nuevo fin de semana.</p>
+        <button type="button" onclick="archivarYReiniciar()" class="w-full bg-crimson text-white font-bold py-3 rounded-xl text-xs shadow">💾 Archivar Jornada en Historial y Reiniciar Caja</button>
       </section>
     </div>
 
   </main>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR (5 PESTAÑAS) -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-navy text-slate-300 border-t-2 border-gold flex justify-around py-2 z-30 shadow-2xl">
-    <button type="button" onclick="cambiarTab('caja')" id="btn-caja" class="flex flex-col items-center text-amber-400 font-bold text-[11px]">
+  <!-- BARRA DE NAVEGACIÓN INFERIOR (5 PESTAÑAS CENTRADAS) -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-navy text-slate-300 border-t-2 border-gold flex justify-between items-center py-2 z-30 shadow-2xl">
+    <button type="button" onclick="cambiarTab('caja')" id="btn-caja" class="w-1/5 flex flex-col items-center text-amber-400 font-bold text-[10px]">
       <span class="text-lg">⚽</span>Jornada
     </button>
-    <button type="button" onclick="cambiarTab('inventario')" id="btn-inventario" class="flex flex-col items-center text-slate-300 text-[11px]">
+    <button type="button" onclick="cambiarTab('inventario')" id="btn-inventario" class="w-1/5 flex flex-col items-center text-slate-300 text-[10px]">
       <span class="text-lg">📦</span>Stock/Finde
     </button>
-    <button type="button" onclick="cambiarTab('fiados')" id="btn-fiados" class="flex flex-col items-center text-slate-300 text-[11px]">
+    <button type="button" onclick="cambiarTab('fiados')" id="btn-fiados" class="w-1/5 flex flex-col items-center text-slate-300 text-[10px]">
       <span class="text-lg">🟨</span>Fiados
     </button>
-    <button type="button" onclick="cambiarTab('historial')" id="btn-historial" class="flex flex-col items-center text-slate-300 text-[11px]">
+    <button type="button" onclick="cambiarTab('historial')" id="btn-historial" class="w-1/5 flex flex-col items-center text-slate-300 text-[10px]">
       <span class="text-lg">🏆</span>Historial
     </button>
-    <button type="button" onclick="cambiarTab('config')" id="btn-config" class="flex flex-col items-center text-slate-300 text-[11px]">
+    <button type="button" onclick="cambiarTab('config')" id="btn-config" class="w-1/5 flex flex-col items-center text-slate-300 text-[10px]">
       <span class="text-lg">⚙️</span>Ajustes
     </button>
   </nav>
 
-  <!-- LÓGICA DE LA APP Y FIREBASE -->
+  <!-- LÓGICA INDEPENDIENTE DEL PIN Y PESTAÑAS (FUNCIONA SIEMPRE, SIN DEPENDER DE LA RED) -->
+  <script>
+    let pinActual = "";
+    const PIN_CORRECTO = "8788";
+
+    function presionarPin(num) {
+      if (pinActual.length < 4) {
+        pinActual += num;
+        actualizarDotsPin();
+      }
+      if (pinActual.length === 4) {
+        setTimeout(verificarPin, 150);
+      }
+    }
+
+    function borrarPin() {
+      pinActual = pinActual.slice(0, -1);
+      actualizarDotsPin();
+    }
+
+    function actualizarDotsPin() {
+      for (let i = 1; i <= 4; i++) {
+        const dot = document.getElementById('dot' + i);
+        if (dot) {
+          dot.className = i <= pinActual.length 
+            ? "w-4 h-4 rounded-full bg-amber-400 border-2 border-amber-400 transition" 
+            : "w-4 h-4 rounded-full border-2 border-amber-400 transition";
+        }
+      }
+    }
+
+    function verificarPin() {
+      if (pinActual === PIN_CORRECTO) {
+        document.getElementById('pantalla-pin').classList.add('hidden');
+        sessionStorage.setItem('lch_unlocked', 'true');
+      } else {
+        alert("PIN incorrecto");
+        pinActual = "";
+        actualizarDotsPin();
+      }
+    }
+
+    function bloquearApp() {
+      sessionStorage.removeItem('lch_unlocked');
+      pinActual = "";
+      actualizarDotsPin();
+      document.getElementById('pantalla-pin').classList.remove('hidden');
+    }
+
+    if (sessionStorage.getItem('lch_unlocked') === 'true') {
+      document.getElementById('pantalla-pin').classList.add('hidden');
+    }
+
+    function cambiarTab(tab) {
+      ['caja', 'inventario', 'fiados', 'historial', 'config'].forEach(t => {
+        const elTab = document.getElementById('tab-' + t);
+        const elBtn = document.getElementById('btn-' + t);
+        if (elTab) elTab.classList.add('hidden');
+        if (elBtn) {
+          elBtn.classList.replace('text-amber-400', 'text-slate-300');
+          elBtn.classList.remove('font-bold');
+        }
+      });
+      const activeTab = document.getElementById('tab-' + tab);
+      const activeBtn = document.getElementById('btn-' + tab);
+      if (activeTab) activeTab.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.replace('text-slate-300', 'text-amber-400');
+        activeBtn.classList.add('font-bold');
+      }
+    }
+  </script>
+
+  <!-- LÓGICA DE DATOS, FIREBASE Y NOTIFICACIONES PUSH -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-    // ================= SISTEMA DE PIN (8788) =================
-    const PIN_CORRECTO = "8788";
-    let pinActual = "";
-
-    window.ingresarDigito = (num) => {
-      if (pinActual.length < 4) {
-        pinActual += num;
-        actualizarPuntosPin();
-        if (pinActual.length === 4) setTimeout(verificarPin, 150);
-      }
-    };
-
-    window.borrarPin = () => {
-      pinActual = "";
-      document.getElementById('pinError').classList.add('hidden');
-      actualizarPuntosPin();
-    };
-
-    function actualizarPuntosPin() {
-      for (let i = 1; i <= 4; i++) {
-        const dot = document.getElementById(`dot${i}`);
-        if (i <= pinActual.length) dot.classList.add('bg-amber-400');
-        else dot.classList.remove('bg-amber-400');
-      }
-    }
-
-    window.verificarPin = () => {
-      if (pinActual === PIN_CORRECTO) {
-        sessionStorage.setItem('lch_unlocked', 'true');
-        document.getElementById('lockScreen').classList.add('hidden');
-        pinActual = "";
-        actualizarPuntosPin();
-      } else {
-        document.getElementById('pinError').classList.remove('hidden');
-        pinActual = "";
-        actualizarPuntosPin();
-      }
-    };
-
-    window.bloquearApp = () => {
-      sessionStorage.removeItem('lch_unlocked');
-      document.getElementById('lockScreen').classList.remove('hidden');
-    };
-
-    if (sessionStorage.getItem('lch_unlocked') === 'true') {
-      document.getElementById('lockScreen').classList.add('hidden');
-    }
-
-    // ================= CONEXIÓN FIREBASE =================
     const firebaseConfig = {
       databaseURL: "https://lacasadelhincha-default-rtdb.firebaseio.com"
     };
 
     let db = null;
-    if (firebaseConfig.databaseURL) {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
+    try {
+      if (firebaseConfig.databaseURL) {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+      }
+    } catch (err) {
+      console.error("Error inicializando Firebase:", err);
     }
 
     let estado = JSON.parse(localStorage.getItem('casaHinchaData')) || {
@@ -357,24 +384,24 @@
       actualizarUI();
     }
 
-    async function enviarPush(titulo, mensaje, prioridad = 'default', programarTimestamp = null) {
+    async function enviarPush(titulo, mensaje, prioridad = 'default', programarUnix = null) {
       const canal = estado.canalNtfy;
       if (!canal) return alert('Configura un canal en Ajustes.');
-      const headers = {
-        'Title': titulo,
-        'Priority': prioridad,
-        'Tags': 'soccer,hamburger'
-      };
-      if (programarTimestamp) {
-        headers['At'] = String(programarTimestamp);
+      const headers = { 'Title': titulo, 'Priority': prioridad, 'Tags': 'soccer,hamburger' };
+      if (programarUnix) {
+        headers['At'] = String(programarUnix);
       }
       try {
-        await fetch(`https://ntfy.sh/${canal}`, {
+        const resp = await fetch(`https://ntfy.sh/${canal}`, {
           method: 'POST',
           body: mensaje,
           headers: headers
         });
-      } catch (e) { console.error(e); }
+        return resp.ok;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
     }
 
     window.autocompletarVenta = (texto) => {
@@ -391,10 +418,7 @@
 
       const total = (caja + banco).toFixed(2);
       const fecha = new Date().toLocaleDateString('es-EC');
-      const msg = `Fecha: ${fecha}
-Efectivo Caja: $${caja.toFixed(2)}
-Cuenta Banco: $${banco.toFixed(2)}
-TOTAL INICIAL: $${total}`;
+      const msg = `Fecha: ${fecha}\n💵 Efectivo Caja: $${caja.toFixed(2)}\n🏦 Cuenta Banco: $${banco.toFixed(2)}\n🏆 TOTAL INICIAL: $${total}`;
       await enviarPush('APERTURA - LA CASA DEL HINCHA', msg, 'high');
       alert('⚽ ¡Jornada iniciada! Notificación enviada a ambos celulares.');
     };
@@ -416,15 +440,11 @@ TOTAL INICIAL: $${total}`;
 
     window.notificarCierre = async () => {
       const { efectivoActual, bancoActual, totalFiados } = calcularTotales();
-      const msg = `Efectivo final: $${efectivoActual.toFixed(2)}
-Banco final: $${bancoActual.toFixed(2)}
-Total en caja+banco: $${(efectivoActual + bancoActual).toFixed(2)}
-Fiados por cobrar: $${totalFiados.toFixed(2)}`;
+      const msg = `💵 Efectivo final: $${efectivoActual.toFixed(2)}\n🏦 Banco final: $${bancoActual.toFixed(2)}\n💰 Total en caja+banco: $${(efectivoActual + bancoActual).toFixed(2)}\n🟨 Fiados por cobrar: $${totalFiados.toFixed(2)}`;
       await enviarPush('CIERRE DE FECHA - LA CASA DEL HINCHA', msg, 'high');
       alert('🏁 Resumen de cierre enviado por notificación push.');
     };
 
-    // INVENTARIO ACTUAL
     window.agregarInventario = () => {
       const producto = document.getElementById('invProducto').value.trim();
       const cantidad = parseInt(document.getElementById('invCantidad').value);
@@ -445,41 +465,32 @@ Fiados por cobrar: $${totalFiados.toFixed(2)}`;
       guardarEstado();
     };
 
-    // COMPRAS PRÓXIMO FIN DE SEMANA CON DÍA Y HORA EXACTA
     window.agregarCompra = async () => {
       const producto = document.getElementById('compraProducto').value.trim();
-      const fechaHoraInput = document.getElementById('compraFechaHora').value;
+      const fechaHoraStr = document.getElementById('compraFechaHora').value;
       if (!producto) return alert('Escribe qué producto necesitas comprar.');
-      if (!fechaHoraInput) return alert('Selecciona el día y la hora para la notificación.');
+      if (!fechaHoraStr) return alert('Selecciona el día y la hora para la notificación.');
 
-      const fechaObj = new Date(fechaHoraInput);
-      const ahora = new Date();
-      const fechaLegible = fechaObj.toLocaleString('es-EC', {
-        weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
-      });
+      const fechaObj = new Date(fechaHoraStr);
+      const unixTimestamp = Math.floor(fechaObj.getTime() / 1000);
+      const ahoraUnix = Math.floor(Date.now() / 1000);
+      const fechaLegible = fechaObj.toLocaleString('es-EC', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-      estado.compras.push({ producto, dia: fechaLegible, timestamp: fechaObj.getTime() });
+      estado.compras.push({ producto, dia: fechaLegible, timestamp: unixTimestamp });
       document.getElementById('compraProducto').value = '';
       document.getElementById('compraFechaHora').value = '';
       guardarEstado();
 
-      const unixSeconds = Math.floor(fechaObj.getTime() / 1000);
-      if (fechaObj.getTime() > ahora.getTime() + 15000) {
-        await enviarPush(
-          'RECORDATORIO DE COMPRA - CASA DEL HINCHA',
-          `Comprar: ${producto}
-Programado para: ${fechaLegible}`,
-          'high',
-          unixSeconds
-        );
-        alert(`⏰ Alerta programada con éxito para el ${fechaLegible}. Llegará automáticamente a ambos celulares.`);
+      if (unixTimestamp > ahoraUnix + 15) {
+        const ok = await enviarPush('🛒 RECORDATORIO DE COMPRA - CASA DEL HINCHA', `Comprar hoy: ${producto}`, 'high', unixTimestamp);
+        if (ok) {
+          alert(`⏰ Alerta programada con éxito para el ${fechaLegible}. Sonará en ambos celulares a esa hora.`);
+        } else {
+          alert('Guardado en lista, pero hubo un error al programar en ntfy. Revisa tu conexión o el canal.');
+        }
       } else {
-        await enviarPush(
-          'RECORDATORIO DE COMPRA - CASA DEL HINCHA',
-          `Comprar: ${producto}`,
-          'high'
-        );
-        alert('🔔 Como la hora elegida ya pasó o es inmediata, se envió la notificación ahora mismo.');
+        await enviarPush('🛒 RECORDATORIO DE COMPRA - CASA DEL HINCHA', `Comprar: ${producto}`, 'high');
+        alert('🔔 Como la hora elegida es inmediata, se envió la notificación ahora mismo.');
       }
     };
 
@@ -488,15 +499,13 @@ Programado para: ${fechaLegible}`,
       guardarEstado();
     };
 
-    window.notificarListaCompras = async () => {
+    window.notificarListaComprasAhora = async () => {
       if (!estado.compras.length) return alert('No hay compras agendadas.');
-      const lista = estado.compras.map(c => `- ${c.producto} (${c.dia})`).join('
-');
-      await enviarPush('COMPRAS PRÓXIMO FINDE - CASA DEL HINCHA', lista, 'default');
-      alert('🛒 Lista completa de compras enviada ahora a ambos celulares.');
+      const lista = estado.compras.map(c => `• ${c.producto} (${c.dia})`).join('\n');
+      await enviarPush('COMPRAS PRÓXIMO FINDE - CASA DEL HINCHA', lista, 'high');
+      alert('🛒 Lista completa enviada ahora a ambos celulares.');
     };
 
-    // FIADOS CON NOTIFICACIÓN PUSH AUTOMÁTICA
     window.agregarFiado = async () => {
       const cliente = document.getElementById('fiadoCliente').value.trim();
       const detalle = document.getElementById('fiadoDetalle').value.trim();
@@ -509,18 +518,14 @@ Programado para: ${fechaLegible}`,
       document.getElementById('fiadoMonto').value = '';
       guardarEstado();
 
-      const { totalFiados } = calcularTotales();
-      const msg = `Cliente: ${cliente}
-Consumo: ${detalle || 'Varios'}
-Monto Fiado: $${monto.toFixed(2)}
-Total Fiados Activos: $${totalFiados.toFixed(2)}`;
-      await enviarPush('NUEVO FIADO - LA CASA DEL HINCHA', msg, 'high');
+      const totalPendiente = estado.fiados.reduce((acc, f) => acc + f.monto, 0);
+      const msg = `👤 Cliente: ${cliente}\n🍔 Detalle: ${detalle || 'Sin detalle'}\n💵 Monto fiado: $${monto.toFixed(2)}\n📊 Total por cobrar en liga: $${totalPendiente.toFixed(2)}`;
+      await enviarPush('🟨 NUEVO FIADO - LA CASA DEL HINCHA', msg, 'high');
     };
 
     window.saldarFiado = async (index) => {
       const f = estado.fiados[index];
       if (!confirm(`¿Confirmas que ${f.cliente} pagó $${f.monto.toFixed(2)}?`)) return;
-      
       estado.movimientos.unshift({
         hora: new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }),
         tipo: 'ingreso', concepto: `Pago fiado: ${f.cliente}`, monto: f.monto, metodo: 'efectivo'
@@ -528,11 +533,8 @@ Total Fiados Activos: $${totalFiados.toFixed(2)}`;
       estado.fiados.splice(index, 1);
       guardarEstado();
 
-      const { totalFiados } = calcularTotales();
-      const msg = `Cliente: ${f.cliente}
-Monto Pagado: $${f.monto.toFixed(2)} (Sumado a Efectivo)
-Fiados Restantes: $${totalFiados.toFixed(2)}`;
-      await enviarPush('FIADO COBRADO - LA CASA DEL HINCHA', msg, 'default');
+      const msg = `✅ ${f.cliente} pagó su deuda de $${f.monto.toFixed(2)} (sumado a efectivo).`;
+      await enviarPush('💵 FIADO COBRADO - LA CASA DEL HINCHA', msg, 'default');
     };
 
     window.guardarConfig = () => {
@@ -543,17 +545,17 @@ Fiados Restantes: $${totalFiados.toFixed(2)}`;
 
     window.probarPush = () => enviarPush('La Casa del Hincha', '⚽ ¡Notificaciones listas para el partido!', 'default');
 
-    // ARCHIVAR EN HISTORIAL Y REINICIAR CAJA
     window.archivarYReiniciar = () => {
-      if (!confirm('¿Archivar esta jornada en el Historial y reiniciar la caja en $0.00 para el próximo fin de semana?')) return;
+      if (!confirm('¿Cerrar esta semana? Se guardará el resumen en Historial y la caja volverá a $0.00 para el próximo fin de semana.')) return;
       
       const { efectivoActual, bancoActual, totalIngresos, totalGastos } = calcularTotales();
       const registroSemana = {
+        id: Date.now(),
         fechaCierre: new Date().toLocaleDateString('es-EC', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }),
         cajaInicial: estado.cajaInicial,
         bancoInicial: estado.bancoInicial,
-        totalIngresos,
-        totalGastos,
+        totalIngresos: totalIngresos,
+        totalGastos: totalGastos,
         efectivoFinal: efectivoActual,
         bancoFinal: bancoActual,
         movimientos: [...estado.movimientos]
@@ -564,104 +566,53 @@ Fiados Restantes: $${totalFiados.toFixed(2)}`;
       estado.bancoInicial = 0;
       estado.movimientos = [];
       guardarEstado();
-      alert('🏆 ¡Jornada guardada en el Historial y caja lista en $0.00 para la próxima fecha!');
+      alert('🏆 Jornada archivada en Historial. ¡Caja lista en $0.00 para la próxima fecha!');
       cambiarTab('historial');
     };
 
-    window.eliminarHistorial = (index) => {
-      if (!confirm('¿Eliminar este registro del historial?')) return;
-      estado.historial.splice(index, 1);
-      guardarEstado();
-    };
-
     window.descargarCSV = () => {
-      let csv = "REPORTE JORNADA ACTUAL - LA CASA DEL HINCHA
-";
-      csv += `Fecha,${new Date().toLocaleDateString('es-EC')}
-Caja Inicial,$${estado.cajaInicial.toFixed(2)}
-Banco Inicial,$${estado.bancoInicial.toFixed(2)}
+      let csv = "REPORTE JORNADA ACTUAL - LA CASA DEL HINCHA\n";
+      csv += `Fecha,${new Date().toLocaleDateString('es-EC')}\nCaja Inicial,$${estado.cajaInicial.toFixed(2)}\nBanco Inicial,$${estado.bancoInicial.toFixed(2)}\n\n`;
+      csv += "MOVIMIENTOS DE LA JORNADA\nHora,Tipo,Concepto,Metodo,Monto\n";
+      estado.movimientos.forEach(m => csv += `${m.hora},${m.tipo.toUpperCase()},"${m.concepto}",${m.metodo},$${m.monto.toFixed(2)}\n`);
+      csv += "\nINVENTARIO ACTUAL\nProducto,Stock\n";
+      estado.inventario.forEach(i => csv += `"${i.producto}",${i.cantidad}\n`);
+      csv += "\nCOMPRAS PROXIMO FIN DE SEMANA\nProducto,Alerta Programada\n";
+      estado.compras.forEach(c => csv += `"${c.producto}","${c.dia}"\n`);
+      csv += "\nFIADOS PENDIENTES\nFecha,Cliente,Detalle,Monto\n";
+      estado.fiados.forEach(f => csv += `${f.fecha},"${f.cliente}","${f.detalle}",$${f.monto.toFixed(2)}\n`);
 
-`;
-      csv += "MOVIMIENTOS DE LA JORNADA
-Hora,Tipo,Concepto,Metodo,Monto
-";
-      estado.movimientos.forEach(m => csv += `${m.hora},${m.tipo.toUpperCase()},"${m.concepto}",${m.metodo},$${m.monto.toFixed(2)}
-`);
-      csv += "
-INVENTARIO ACTUAL
-Producto,Stock
-";
-      estado.inventario.forEach(i => csv += `"${i.producto}",${i.cantidad}
-`);
-      csv += "
-COMPRAS PROXIMO FIN DE SEMANA
-Producto,Alerta Programada
-";
-      estado.compras.forEach(c => csv += `"${c.producto}","${c.dia}"
-`);
-      csv += "
-FIADOS PENDIENTES
-Fecha,Cliente,Detalle,Monto
-";
-      estado.fiados.forEach(f => csv += `${f.fecha},"${f.cliente}","${f.detalle}",$${f.monto.toFixed(2)}
-`);
-
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Jornada_CasaDelHincha_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
+      descargarArchivo(csv, `CasaDelHincha_Jornada_${new Date().toISOString().slice(0,10)}.csv`);
     };
 
-    window.descargarHistorialCompleto = () => {
-      let csv = "HISTORICO CONSOLIDADO - LA CASA DEL HINCHA
-
-";
-      csv += "RESUMEN POR FIN DE SEMANA
-Fecha Cierre,Caja Inicial,Banco Inicial,Total Ventas,Total Gastos,Efectivo Final,Banco Final,Total Cierre
-";
+    window.descargarHistorialCSV = () => {
+      let csv = "HISTORICO CONSOLIDADO SEMANA A SEMANA - LA CASA DEL HINCHA\n\n";
+      csv += "RESUMEN POR JORNADA\nFecha Cierre,Caja Inicial,Banco Inicial,Ventas Totales,Gastos Totales,Efectivo Final,Banco Final,Total Cierre\n";
       estado.historial.forEach(h => {
         const totalCierre = (h.efectivoFinal + h.bancoFinal).toFixed(2);
-        csv += `"${h.fechaCierre}",$${h.cajaInicial.toFixed(2)},$${h.bancoInicial.toFixed(2)},$${h.totalIngresos.toFixed(2)},$${h.totalGastos.toFixed(2)},$${h.efectivoFinal.toFixed(2)},$${h.bancoFinal.toFixed(2)},$${totalCierre}
-`;
+        csv += `"${h.fechaCierre}",$${h.cajaInicial.toFixed(2)},$${h.bancoInicial.toFixed(2)},$${h.totalIngresos.toFixed(2)},$${h.totalGastos.toFixed(2)},$${h.efectivoFinal.toFixed(2)},$${h.bancoFinal.toFixed(2)},$${totalCierre}\n`;
       });
 
-      csv += "
-DETALLE DE MOVIMIENTOS HISTORICOS
-Fecha Jornada,Hora,Tipo,Concepto,Metodo,Monto
-";
+      csv += "\nDETALLE HISTORICO DE MOVIMIENTOS\nFecha Jornada,Hora,Tipo,Concepto,Metodo,Monto\n";
       estado.historial.forEach(h => {
         (h.movimientos || []).forEach(m => {
-          csv += `"${h.fechaCierre}",${m.hora},${m.tipo.toUpperCase()},"${m.concepto}",${m.metodo},$${m.monto.toFixed(2)}
-`;
+          csv += `"${h.fechaCierre}",${m.hora},${m.tipo.toUpperCase()},"${m.concepto}",${m.metodo},$${m.monto.toFixed(2)}\n`;
         });
       });
 
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Historico_Completo_CasaDelHincha_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
+      csv += "\nFIADOS ACTIVOS A LA FECHA\nFecha,Cliente,Detalle,Monto\n";
+      estado.fiados.forEach(f => csv += `${f.fecha},"${f.cliente}","${f.detalle}",$${f.monto.toFixed(2)}\n`);
+
+      descargarArchivo(csv, `CasaDelHincha_Historico_Completo_${new Date().toISOString().slice(0,10)}.csv`);
     };
 
-    window.cambiarTab = (tab) => {
-      ['caja', 'inventario', 'fiados', 'historial', 'config'].forEach(t => {
-        const panel = document.getElementById(`tab-${t}`);
-        const btn = document.getElementById(`btn-${t}`);
-        if (panel) panel.classList.add('hidden');
-        if (btn) {
-          btn.classList.remove('text-amber-400', 'font-bold');
-          btn.classList.add('text-slate-300');
-        }
-      });
-      const activePanel = document.getElementById(`tab-${tab}`);
-      const activeBtn = document.getElementById(`btn-${tab}`);
-      if (activePanel) activePanel.classList.remove('hidden');
-      if (activeBtn) {
-        activeBtn.classList.remove('text-slate-300');
-        activeBtn.classList.add('text-amber-400', 'font-bold');
-      }
-    };
+    function descargarArchivo(contenido, nombreArchivo) {
+      const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = nombreArchivo;
+      a.click();
+    }
 
     function calcularTotales() {
       let efectivoActual = estado.cajaInicial;
@@ -670,12 +621,15 @@ Fecha Jornada,Hora,Tipo,Concepto,Metodo,Monto
       let totalGastos = 0;
 
       estado.movimientos.forEach(m => {
-        if (m.tipo === 'ingreso') totalIngresos += m.monto;
-        else totalGastos += m.monto;
-
-        const val = m.tipo === 'ingreso' ? m.monto : -m.monto;
-        if (m.metodo === 'efectivo') efectivoActual += val;
-        else bancoActual += val;
+        if (m.tipo === 'ingreso') {
+          totalIngresos += m.monto;
+          if (m.metodo === 'efectivo') efectivoActual += m.monto;
+          else bancoActual += m.monto;
+        } else {
+          totalGastos += m.monto;
+          if (m.metodo === 'efectivo') efectivoActual -= m.monto;
+          else bancoActual -= m.monto;
+        }
       });
       const totalFiados = estado.fiados.reduce((acc, f) => acc + f.monto, 0);
       return { efectivoActual, bancoActual, totalFiados, totalIngresos, totalGastos };
@@ -739,20 +693,20 @@ Fecha Jornada,Hora,Tipo,Concepto,Metodo,Monto
         </li>
       `).join('') : '<p class="text-xs text-slate-400 py-2">Sin tarjetas amarillas pendientes.</p>';
 
-      document.getElementById('listaHistorial').innerHTML = estado.historial.length ? estado.historial.map((h, i) => `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+      document.getElementById('listaHistorial').innerHTML = estado.historial.length ? estado.historial.map(h => `
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
           <div class="flex justify-between items-center border-b border-slate-200 pb-1.5 mb-2">
-            <span class="font-bold text-[#0B2545] text-sm">📅 ${h.fechaCierre}</span>
-            <button type="button" onclick="eliminarHistorial(${i})" class="text-slate-400 hover:text-red-600">✕</button>
+            <span class="font-bold text-xs text-[#0B2545]">📅 ${h.fechaCierre}</span>
+            <span class="font-stadium text-sm text-emerald-700">Total: $${(h.efectivoFinal + h.bancoFinal).toFixed(2)}</span>
           </div>
-          <div class="grid grid-cols-2 gap-1 text-slate-600">
-            <span>Inicio Caja+Banco: <b>$${(h.cajaInicial + h.bancoInicial).toFixed(2)}</b></span>
-            <span class="text-emerald-700">Ventas: <b>+$${h.totalIngresos.toFixed(2)}</b></span>
-            <span class="text-red-600">Gastos: <b>-$${h.totalGastos.toFixed(2)}</b></span>
-            <span class="text-[#0B2545]">Cierre Total: <b>$${(h.efectivoFinal + h.bancoFinal).toFixed(2)}</b></span>
+          <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-600">
+            <span>🟢 Ventas: <strong class="text-emerald-600">+$${h.totalIngresos.toFixed(2)}</strong></span>
+            <span>🔴 Gastos: <strong class="text-red-600">-$${h.totalGastos.toFixed(2)}</strong></span>
+            <span>💵 Efectivo Final: <strong>$${h.efectivoFinal.toFixed(2)}</strong></span>
+            <span>🏦 Banco Final: <strong>$${h.bancoFinal.toFixed(2)}</strong></span>
           </div>
         </div>
-      `).join('') : '<p class="text-xs text-slate-400 py-2">Aún no hay jornadas archivadas. Al cerrar el domingo, usa el botón en Ajustes.</p>';
+      `).join('') : '<p class="text-xs text-slate-400 py-2">Aún no has archivado ninguna jornada semanal.</p>';
     }
 
     actualizarUI();
