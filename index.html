@@ -17,22 +17,24 @@
     .border-gold { border-color: #F59E0B; }
   </style>
 </head>
-<body class="pb-24 select-none text-slate-800">
+<body class="pb-24 text-slate-800">
 
-  <!-- PANTALLA DE BLOQUEO PIN 8788 -->
+  <!-- PANTALLA DE BLOQUEO PIN 8788 (SIN FORMULARIO QUE RECARGUE LA PÁGINA) -->
   <div id="pantalla-pin" class="fixed inset-0 bg-navy z-50 flex flex-col items-center justify-center p-6 text-white">
     <img src="logo.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/53/53283.png'" class="w-24 h-24 rounded-full border-4 border-gold bg-white object-cover mb-4 shadow-xl">
     <h1 class="font-stadium text-2xl uppercase tracking-wider text-gold">La Casa del Hincha</h1>
     <p class="text-xs text-slate-300 mb-5">Ingresa el PIN de Acceso</p>
-
-    <form id="form-pin" onsubmit="return validarPinNativo(event)" class="w-full max-w-xs space-y-3">
-      <input type="password" id="input-pin" inputmode="numeric" maxlength="4" placeholder="••••" autofocus
-        oninput="if(this.value.length===4) validarPinNativo(event)"
-        class="w-full text-center text-3xl tracking-[0.5em] font-bold bg-white/10 border-2 border-amber-400 rounded-2xl py-3.5 text-white placeholder-white/30 outline-none focus:bg-white/20">
-      <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-900 font-stadium text-xl uppercase py-3.5 rounded-2xl shadow-lg transition">
+    
+    <div class="w-full max-w-xs space-y-3">
+      <input type="password" id="input-pin" inputmode="numeric" maxlength="4" placeholder="••••"
+        oninput="if(this.value === '8788'){ desbloquearApp(); }"
+        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); verificarPinManual(); }"
+        class="w-full text-center text-3xl tracking-[0.6em] font-bold py-3.5 rounded-2xl bg-white/10 border-2 border-amber-400 text-white placeholder-white/30 outline-none focus:bg-white/20">
+      <button type="button" onclick="verificarPinManual()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold py-3.5 rounded-2xl text-base shadow-lg active:scale-95 transition">
         ENTRAR
       </button>
-    </form>
+      <p id="msg-pin-error" class="text-center text-xs text-red-400 font-bold hidden">PIN incorrecto. Intenta de nuevo.</p>
+    </div>
   </div>
 
   <!-- ENCABEZADO -->
@@ -45,7 +47,7 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5">
-      <button type="button" onclick="sincronizarManual()" class="bg-white/10 text-emerald-300 p-2 rounded-xl text-xs font-bold" title="Sincronizar">🔄</button>
+      <button type="button" onclick="cargarDesdeFirebase(true)" class="bg-white/10 text-emerald-300 p-2 rounded-xl text-xs font-bold" title="Sincronizar">🔄</button>
       <button type="button" onclick="bloquearApp()" class="bg-white/10 text-amber-300 p-2 rounded-xl text-xs font-bold" title="Bloquear">🔒</button>
       <button type="button" onclick="exportarCSV()" class="bg-amber-500 text-slate-900 text-xs px-2.5 py-2 rounded-xl font-bold shadow">📥 Excel/CSV</button>
     </div>
@@ -53,7 +55,7 @@
 
   <!-- MARCADOR EN VIVO -->
   <div class="bg-gradient-to-b from-[#0B2545] to-[#133863] text-white px-4 pb-5 pt-2 rounded-b-3xl shadow-md">
-    <div class="grid grid-cols-3 gap-2 text-center max-w-md mx-auto">
+    <div class="grid grid-cols-3 gap-2 text-center">
       <div class="bg-white/10 p-2.5 rounded-xl border border-white/15">
         <span class="text-[10px] uppercase text-amber-300 font-bold block">💵 Efectivo Hoy</span>
         <span class="font-stadium text-xl" id="resumenEfectivo">$0.00</span>
@@ -86,7 +88,7 @@
             <input type="number" id="inBanco" step="0.01" placeholder="0.00" class="w-full border-2 border-slate-200 rounded-xl p-2.5 mt-1 text-lg font-bold">
           </div>
         </div>
-        <button type="button" onclick="iniciarJornada()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow">
+        <button type="button" onclick="guardarApertura()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">
           🔔 Iniciar Jornada y Notificar
         </button>
       </section>
@@ -203,7 +205,7 @@
 
   </main>
 
-  <!-- NAVEGACIÓN INFERIOR -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
   <nav class="fixed bottom-0 left-0 right-0 bg-navy text-slate-300 border-t-2 border-gold flex justify-around py-2 z-30 shadow-2xl">
     <button type="button" id="nav-caja" onclick="cambiarTab('caja')" class="w-1/5 flex flex-col items-center text-amber-400 font-bold text-[11px]"><span class="text-lg">⚽</span>Jornada</button>
     <button type="button" id="nav-inventario" onclick="cambiarTab('inventario')" class="w-1/5 flex flex-col items-center text-slate-300 text-[11px]"><span class="text-lg">📦</span>Stock</button>
@@ -214,8 +216,6 @@
 
   <script>
     var DB_BASE = "https://lacasadelhincha-default-rtdb.firebaseio.com";
-    var PIN_CORRECTO = "8788";
-
     var estado = {
       cajaInicial: 0,
       bancoInicial: 0,
@@ -228,132 +228,120 @@
     };
 
     try {
-      var guardado = JSON.parse(localStorage.getItem("casaHinchaData"));
+      var guardado = localStorage.getItem("casaHinchaData");
       if (guardado) {
-        estado.cajaInicial = Number(guardado.cajaInicial) || 0;
-        estado.bancoInicial = Number(guardado.bancoInicial) || 0;
-        estado.movimientos = Array.isArray(guardado.movimientos) ? guardado.movimientos : [];
-        estado.inventario = Array.isArray(guardado.inventario) ? guardado.inventario : [];
-        estado.compras = Array.isArray(guardado.compras) ? guardado.compras : [];
-        estado.fiados = Array.isArray(guardado.fiados) ? guardado.fiados : [];
-        estado.historial = Array.isArray(guardado.historial) ? guardado.historial : [];
-        estado.canalNtfy = guardado.canalNtfy || "lchkioskouio2026";
+        var parsed = JSON.parse(guardado);
+        if (parsed) {
+          estado.cajaInicial = Number(parsed.cajaInicial) || 0;
+          estado.bancoInicial = Number(parsed.bancoInicial) || 0;
+          estado.movimientos = Array.isArray(parsed.movimientos) ? parsed.movimientos : [];
+          estado.inventario = Array.isArray(parsed.inventario) ? parsed.inventario : [];
+          estado.compras = Array.isArray(parsed.compras) ? parsed.compras : [];
+          estado.fiados = Array.isArray(parsed.fiados) ? parsed.fiados : [];
+          estado.historial = Array.isArray(parsed.historial) ? parsed.historial : [];
+          estado.canalNtfy = parsed.canalNtfy || "lchkioskouio2026";
+        }
       }
     } catch (e) {}
 
-    function validarPinNativo(e) {
-      if (e) e.preventDefault();
-      var inp = document.getElementById("input-pin");
-      if (inp.value === PIN_CORRECTO) {
-        document.getElementById("pantalla-pin").classList.add("hidden");
-        inp.value = "";
-        cargarDesdeFirebase();
+    // --- PIN 8788 ---
+    function desbloquearApp() {
+      document.getElementById("pantalla-pin").style.display = "none";
+      document.getElementById("msg-pin-error").classList.add("hidden");
+      renderizar();
+      cargarDesdeFirebase(false);
+    }
+
+    function verificarPinManual() {
+      var val = document.getElementById("input-pin").value.trim();
+      if (val === "8788") {
+        desbloquearApp();
       } else {
-        alert("PIN incorrecto");
-        inp.value = "";
-        inp.focus();
+        document.getElementById("msg-pin-error").classList.remove("hidden");
+        document.getElementById("input-pin").value = "";
+        document.getElementById("input-pin").focus();
       }
-      return false;
     }
 
     function bloquearApp() {
-      document.getElementById("pantalla-pin").classList.remove("hidden");
-      document.getElementById("input-pin").focus();
+      document.getElementById("input-pin").value = "";
+      document.getElementById("pantalla-pin").style.display = "flex";
     }
 
+    // --- PESTAÑAS ---
     function cambiarTab(tab) {
       var tabs = ["caja", "inventario", "fiados", "historial", "config"];
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
-        var panel = document.getElementById("tab-" + t);
+        document.getElementById("tab-" + t).classList.add("hidden");
         var btn = document.getElementById("nav-" + t);
-        if (t === tab) {
-          panel.classList.remove("hidden");
-          btn.classList.remove("text-slate-300");
-          btn.classList.add("text-amber-400", "font-bold");
-        } else {
-          panel.classList.add("hidden");
-          btn.classList.remove("text-amber-400", "font-bold");
-          btn.classList.add("text-slate-300");
-        }
+        btn.classList.remove("text-amber-400", "font-bold");
+        btn.classList.add("text-slate-300");
       }
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+      var activo = document.getElementById("nav-" + tab);
+      activo.classList.remove("text-slate-300");
+      activo.classList.add("text-amber-400", "font-bold");
     }
 
-    function normalizarArray(val) {
-      if (!val) return [];
-      if (Array.isArray(val)) return val.filter(Boolean);
-      if (typeof val === "object") return Object.values(val);
-      return [];
-    }
-
-    async function cargarDesdeFirebase() {
-      try {
-        var res = await fetch(DB_BASE + "/.json?t=" + Date.now());
-        var root = await res.json();
-        if (root) {
-          var d = root.kioskoHincha_8788 || root.kioskoHincha || (root.cajaInicial !== undefined ? root : null);
-          if (d) {
+    // --- FIREBASE REST ---
+    function cargarDesdeFirebase(avisar) {
+      fetch(DB_BASE + "/.json")
+        .then(function(r) { return r.json(); })
+        .then(function(root) {
+          if (!root) {
+            if (avisar) alert("Conectado a Firebase (sin datos previos).");
+            return;
+          }
+          var d = root.kioskoHincha_8788 || root.kioskoHincha || root;
+          if (d && (d.fiados || d.movimientos || d.inventario || d.cajaInicial !== undefined)) {
             estado.cajaInicial = Number(d.cajaInicial) || 0;
             estado.bancoInicial = Number(d.bancoInicial) || 0;
-            estado.movimientos = normalizarArray(d.movimientos);
-            estado.inventario = normalizarArray(d.inventario);
-            estado.compras = normalizarArray(d.compras);
-            estado.fiados = normalizarArray(d.fiados);
-            estado.historial = normalizarArray(d.historial);
+            estado.movimientos = Array.isArray(d.movimientos) ? d.movimientos : (d.movimientos ? Object.values(d.movimientos) : []);
+            estado.inventario = Array.isArray(d.inventario) ? d.inventario : (d.inventario ? Object.values(d.inventario) : []);
+            estado.compras = Array.isArray(d.compras) ? d.compras : (d.compras ? Object.values(d.compras) : []);
+            estado.fiados = Array.isArray(d.fiados) ? d.fiados : (d.fiados ? Object.values(d.fiados) : []);
+            estado.historial = Array.isArray(d.historial) ? d.historial : (d.historial ? Object.values(d.historial) : []);
             estado.canalNtfy = d.canalNtfy || estado.canalNtfy || "lchkioskouio2026";
             localStorage.setItem("casaHinchaData", JSON.stringify(estado));
+            renderizar();
+            if (avisar) alert("Datos sincronizados desde Firebase.");
           }
-        }
-      } catch (err) {
-        console.error("Error leyendo Firebase:", err);
-      }
-      renderizar();
+        })
+        .catch(function(err) {
+          if (avisar) alert("Error de red al conectar con Firebase.");
+        });
     }
 
-    function sincronizarManual() {
-      cargarDesdeFirebase().then(function() {
-        alert("Datos sincronizados con Firebase.");
-      });
-    }
-
-    async function guardarTodo() {
+    function guardarTodo() {
       localStorage.setItem("casaHinchaData", JSON.stringify(estado));
       renderizar();
-      try {
-        await fetch(DB_BASE + "/kioskoHincha_8788.json", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(estado)
-        });
-      } catch (err) {
-        console.error("Error guardando Firebase:", err);
-      }
+      fetch(DB_BASE + "/kioskoHincha_8788.json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(estado)
+      }).catch(function(e) {});
     }
 
-    async function enviarPush(titulo, mensaje, programarUnix) {
+    // --- NTFY ---
+    function enviarPush(titulo, mensaje, programarUnix) {
       var canal = (estado.canalNtfy || "lchkioskouio2026").trim();
       var url = "https://ntfy.sh/" + encodeURIComponent(canal);
-      if (programarUnix) {
-        url += "?at=" + programarUnix;
-      }
-      try {
-        var res = await fetch(url, {
-          method: "POST",
-          body: mensaje,
-          headers: { "Title": titulo.replace(/[^ -~]/g, "") }
-        });
-        return res.ok;
-      } catch (e) {
-        return false;
-      }
+      if (programarUnix) url += "?at=" + programarUnix;
+      return fetch(url, {
+        method: "POST",
+        body: mensaje,
+        headers: { "Title": titulo }
+      }).then(function(r) { return r.ok; }).catch(function() { return false; });
     }
 
-    async function iniciarJornada() {
+    // --- JORNADA ---
+    function guardarApertura() {
       estado.cajaInicial = parseFloat(document.getElementById("inCaja").value) || 0;
       estado.bancoInicial = parseFloat(document.getElementById("inBanco").value) || 0;
-      await guardarTodo();
+      guardarTodo();
       var total = (estado.cajaInicial + estado.bancoInicial).toFixed(2);
-      await enviarPush("APERTURA - LA CASA DEL HINCHA", "Efectivo: $" + estado.cajaInicial.toFixed(2) + "
+      enviarPush("APERTURA - LA CASA DEL HINCHA", "Efectivo: $" + estado.cajaInicial.toFixed(2) + "
 Banco: $" + estado.bancoInicial.toFixed(2) + "
 TOTAL INICIAL: $" + total);
       alert("Jornada iniciada y notificación enviada.");
@@ -364,7 +352,7 @@ TOTAL INICIAL: $" + total);
       document.getElementById("movMonto").focus();
     }
 
-    async function agregarMovimiento(tipo) {
+    function agregarMovimiento(tipo) {
       var concepto = document.getElementById("movConcepto").value.trim() || (tipo === "ingreso" ? "Venta" : "Gasto");
       var monto = parseFloat(document.getElementById("movMonto").value);
       var metodo = document.getElementById("movMetodo").value;
@@ -378,38 +366,39 @@ TOTAL INICIAL: $" + total);
       });
       document.getElementById("movConcepto").value = "";
       document.getElementById("movMonto").value = "";
-      await guardarTodo();
+      guardarTodo();
     }
 
-    async function enviarCierre() {
-      var t = calcularTotales();
-      await enviarPush("CIERRE - LA CASA DEL HINCHA", "Efectivo final: $" + t.ef.toFixed(2) + "
-Banco final: $" + t.ba.toFixed(2) + "
-Fiados pendientes: $" + t.fi.toFixed(2));
+    function enviarCierre() {
+      var tot = calcularTotales();
+      enviarPush("CIERRE - LA CASA DEL HINCHA", "Efectivo final: $" + tot.ef.toFixed(2) + "
+Banco final: $" + tot.ba.toFixed(2) + "
+Fiados pendientes: $" + tot.fi.toFixed(2));
       alert("Resumen de cierre enviado.");
     }
 
-    async function agregarInventario() {
+    // --- STOCK Y COMPRAS ---
+    function agregarInventario() {
       var producto = document.getElementById("invProducto").value.trim();
       var cantidad = parseInt(document.getElementById("invCantidad").value, 10);
       if (!producto || isNaN(cantidad)) return alert("Escribe producto y cantidad");
       estado.inventario.push({ producto: producto, cantidad: cantidad });
       document.getElementById("invProducto").value = "";
       document.getElementById("invCantidad").value = "";
-      await guardarTodo();
+      guardarTodo();
     }
 
-    async function cambiarStock(i, delta) {
+    function cambiarStock(i, delta) {
       estado.inventario[i].cantidad = Math.max(0, Number(estado.inventario[i].cantidad) + delta);
-      await guardarTodo();
+      guardarTodo();
     }
 
-    async function eliminarInventario(i) {
+    function borrarInventario(i) {
       estado.inventario.splice(i, 1);
-      await guardarTodo();
+      guardarTodo();
     }
 
-    async function agregarCompra() {
+    function agregarCompra() {
       var producto = document.getElementById("compraProducto").value.trim();
       var fh = document.getElementById("compraFechaHora").value;
       if (!producto) return alert("Escribe qué debes comprar");
@@ -425,26 +414,28 @@ Fiados pendientes: $" + t.fi.toFixed(2));
       estado.compras.push({ producto: producto, dia: etiqueta });
       document.getElementById("compraProducto").value = "";
       document.getElementById("compraFechaHora").value = "";
-      await guardarTodo();
-      var ok = await enviarPush("RECORDATORIO DE COMPRA", "Comprar: " + producto + "
-Programado: " + etiqueta, unix);
-      alert(ok ? "Agendado y notificación programada (" + etiqueta + ")." : "Guardado en lista.");
+      guardarTodo();
+      enviarPush("RECORDATORIO DE COMPRA", "Comprar: " + producto + "
+Programado: " + etiqueta, unix).then(function(ok) {
+        alert(ok ? "Agendado y notificación programada (" + etiqueta + ")." : "Guardado en lista.");
+      });
     }
 
-    async function completarCompra(i) {
+    function completarCompra(i) {
       estado.compras.splice(i, 1);
-      await guardarTodo();
+      guardarTodo();
     }
 
-    async function enviarListaComprasAhora() {
+    function enviarListaComprasAhora() {
       if (!estado.compras.length) return alert("No hay compras pendientes.");
       var lista = estado.compras.map(function(c) { return "- " + c.producto + " (" + c.dia + ")"; }).join("
 ");
-      await enviarPush("LISTA DE COMPRAS - CASA DEL HINCHA", lista);
+      enviarPush("LISTA DE COMPRAS - CASA DEL HINCHA", lista);
       alert("Lista enviada a ambos celulares.");
     }
 
-    async function agregarFiado() {
+    // --- FIADOS ---
+    function agregarFiado() {
       var cliente = document.getElementById("fiadoCliente").value.trim();
       var detalle = document.getElementById("fiadoDetalle").value.trim();
       var monto = parseFloat(document.getElementById("fiadoMonto").value);
@@ -458,16 +449,16 @@ Programado: " + etiqueta, unix);
       document.getElementById("fiadoCliente").value = "";
       document.getElementById("fiadoDetalle").value = "";
       document.getElementById("fiadoMonto").value = "";
-      await guardarTodo();
+      guardarTodo();
       var totalFiados = estado.fiados.reduce(function(a, b) { return a + Number(b.monto); }, 0);
-      await enviarPush("NUEVO FIADO REGISTRADO", "Cliente: " + cliente + "
+      enviarPush("NUEVO FIADO REGISTRADO", "Cliente: " + cliente + "
 Detalle: " + (detalle || "Varios") + "
 Monto: $" + monto.toFixed(2) + "
 Total por cobrar: $" + totalFiados.toFixed(2));
       alert("Fiado guardado y notificado.");
     }
 
-    async function cobrarFiado(i) {
+    function cobrarFiado(i) {
       var f = estado.fiados[i];
       if (!confirm("¿Confirmas que " + f.cliente + " pagó $" + Number(f.monto).toFixed(2) + "?")) return;
       estado.movimientos.unshift({
@@ -478,38 +469,39 @@ Total por cobrar: $" + totalFiados.toFixed(2));
         metodo: "efectivo"
       });
       estado.fiados.splice(i, 1);
-      await guardarTodo();
-      await enviarPush("FIADO COBRADO", f.cliente + " pagó $" + Number(f.monto).toFixed(2) + ".");
+      guardarTodo();
+      enviarPush("FIADO COBRADO", f.cliente + " pagó $" + Number(f.monto).toFixed(2) + ".");
     }
 
-    async function guardarCanal() {
+    // --- AJUSTES E HISTORIAL ---
+    function guardarCanal() {
       estado.canalNtfy = document.getElementById("canalNtfy").value.trim();
-      await guardarTodo();
+      guardarTodo();
       alert("Canal guardado.");
     }
 
-    async function probarPush() {
-      var ok = await enviarPush("PRUEBA LA CASA DEL HINCHA", "Notificaciones push funcionando correctamente.");
-      alert(ok ? "Notificación enviada." : "Error de red o canal.");
+    function probarPush() {
+      enviarPush("PRUEBA LA CASA DEL HINCHA", "Notificaciones push funcionando correctamente.").then(function(ok) {
+        alert(ok ? "Notificación enviada." : "Error de red o canal.");
+      });
     }
 
-    async function archivarJornada() {
+    function archivarJornada() {
       if (!confirm("¿Guardar esta jornada en el Historial y reiniciar caja en $0.00?")) return;
-      var t = calcularTotales();
+      var tot = calcularTotales();
       estado.historial.unshift({
         fecha: new Date().toLocaleDateString("es-EC", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
         cajaInicial: estado.cajaInicial,
         bancoInicial: estado.bancoInicial,
-        ventas: t.ventas,
-        gastos: t.gastos,
-        efectivoFinal: t.ef,
-        bancoFinal: t.ba,
-        movimientos: estado.movimientos.slice()
+        ventas: tot.ventas,
+        gastos: tot.gastos,
+        efectivoFinal: tot.ef,
+        bancoFinal: tot.ba
       });
       estado.cajaInicial = 0;
       estado.bancoInicial = 0;
       estado.movimientos = [];
-      await guardarTodo();
+      guardarTodo();
       alert("Jornada archivada en Historial.");
     }
 
@@ -517,15 +509,17 @@ Total por cobrar: $" + totalFiados.toFixed(2));
       var csv = "REPORTE - LA CASA DEL HINCHA
 ";
       csv += "Fecha," + new Date().toLocaleDateString("es-EC") + "
-Caja Inicial,$" + estado.cajaInicial.toFixed(2) + "
-Banco Inicial,$" + estado.bancoInicial.toFixed(2) + "
+";
+      csv += "Caja Inicial,$" + estado.cajaInicial.toFixed(2) + "
+";
+      csv += "Banco Inicial,$" + estado.bancoInicial.toFixed(2) + "
 
 ";
       csv += "MOVIMIENTOS ACTUALES
 Hora,Tipo,Concepto,Metodo,Monto
 ";
       estado.movimientos.forEach(function(m) {
-        csv += m.hora + "," + m.tipo + ","" + m.concepto + ""," + m.metodo + ",$" + Number(m.monto).toFixed(2) + "
+        csv += m.hora + "," + m.tipo + ',"' + m.concepto + '",' + m.metodo + ",$" + Number(m.monto).toFixed(2) + "
 ";
       });
       csv += "
@@ -533,7 +527,7 @@ FIADOS PENDIENTES
 Fecha,Cliente,Detalle,Monto
 ";
       estado.fiados.forEach(function(f) {
-        csv += f.fecha + ","" + f.cliente + "","" + (f.detalle || "") + "",$" + Number(f.monto).toFixed(2) + "
+        csv += f.fecha + ',"' + f.cliente + '","' + (f.detalle || "") + '",$' + Number(f.monto).toFixed(2) + "
 ";
       });
       csv += "
@@ -541,7 +535,7 @@ INVENTARIO
 Producto,Stock
 ";
       estado.inventario.forEach(function(i) {
-        csv += """ + i.producto + ""," + i.cantidad + "
+        csv += '"' + i.producto + '",' + i.cantidad + "
 ";
       });
       csv += "
@@ -549,7 +543,7 @@ HISTORIAL DE JORNADAS
 Fecha,Ventas,Gastos,Efectivo Final,Banco Final
 ";
       estado.historial.forEach(function(h) {
-        csv += """ + h.fecha + "",$" + Number(h.ventas).toFixed(2) + ",$" + Number(h.gastos).toFixed(2) + ",$" + Number(h.efectivoFinal).toFixed(2) + ",$" + Number(h.bancoFinal).toFixed(2) + "
+        csv += '"' + h.fecha + '",$' + Number(h.ventas).toFixed(2) + ",$" + Number(h.gastos).toFixed(2) + ",$" + Number(h.efectivoFinal).toFixed(2) + ",$" + Number(h.bancoFinal).toFixed(2) + "
 ";
       });
       var a = document.createElement("a");
@@ -558,11 +552,13 @@ Fecha,Ventas,Gastos,Efectivo Final,Banco Final
       a.click();
     }
 
+    // --- CÁLCULOS Y RENDERIZADO ---
     function calcularTotales() {
       var ef = Number(estado.cajaInicial) || 0;
       var ba = Number(estado.bancoInicial) || 0;
       var ventas = 0, gastos = 0;
-      estado.movimientos.forEach(function(m) {
+      for (var i = 0; i < estado.movimientos.length; i++) {
+        var m = estado.movimientos[i];
         var val = Number(m.monto) || 0;
         if (m.tipo === "ingreso") {
           ventas += val;
@@ -571,8 +567,11 @@ Fecha,Ventas,Gastos,Efectivo Final,Banco Final
           gastos += val;
           if (m.metodo === "efectivo") ef -= val; else ba -= val;
         }
-      });
-      var fi = estado.fiados.reduce(function(a, b) { return a + (Number(b.monto) || 0); }, 0);
+      }
+      var fi = 0;
+      for (var j = 0; j < estado.fiados.length; j++) {
+        fi += Number(estado.fiados[j].monto) || 0;
+      }
       return { ef: ef, ba: ba, fi: fi, ventas: ventas, gastos: gastos };
     }
 
@@ -582,10 +581,10 @@ Fecha,Ventas,Gastos,Efectivo Final,Banco Final
       document.getElementById("inBanco").value = estado.bancoInicial || "";
       document.getElementById("canalNtfy").value = estado.canalNtfy || "";
 
-      var t = calcularTotales();
-      document.getElementById("resumenEfectivo").innerText = "$" + t.ef.toFixed(2);
-      document.getElementById("resumenBanco").innerText = "$" + t.ba.toFixed(2);
-      document.getElementById("resumenFiados").innerText = "$" + t.fi.toFixed(2);
+      var tot = calcularTotales();
+      document.getElementById("resumenEfectivo").innerText = "$" + tot.ef.toFixed(2);
+      document.getElementById("resumenBanco").innerText = "$" + tot.ba.toFixed(2);
+      document.getElementById("resumenFiados").innerText = "$" + tot.fi.toFixed(2);
 
       document.getElementById("listaMovimientos").innerHTML = estado.movimientos.map(function(m) {
         return '<li class="py-2 flex justify-between items-center">' +
@@ -596,12 +595,12 @@ Fecha,Ventas,Gastos,Efectivo Final,Banco Final
 
       document.getElementById("listaInventario").innerHTML = estado.inventario.length ? estado.inventario.map(function(item, i) {
         return '<li class="py-2 flex justify-between items-center">' +
-          '<span><b>' + item.producto + '</b> ' + (Number(item.cantidad) <= 3 ? '<span class="text-[10px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded">Bajo</span>' : '') + '</span>' +
+          '<span><b>' + item.producto + '</b> ' + (item.cantidad <= 3 ? '<span class="text-[10px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded">Bajo</span>' : '') + '</span>' +
           '<div class="flex items-center gap-2">' +
           '<button type="button" onclick="cambiarStock(' + i + ', -1)" class="w-7 h-7 bg-slate-200 rounded font-bold">-</button>' +
           '<span class="font-bold w-6 text-center">' + item.cantidad + '</span>' +
           '<button type="button" onclick="cambiarStock(' + i + ', 1)" class="w-7 h-7 bg-[#0B2545] text-white rounded font-bold">+</button>' +
-          '<button type="button" onclick="eliminarInventario(' + i + ')" class="text-slate-400 text-xs ml-1">✕</button>' +
+          '<button type="button" onclick="borrarInventario(' + i + ')" class="text-slate-400 text-xs ml-1">✕</button>' +
           '</div></li>';
       }).join("") : '<p class="text-xs text-slate-400 py-2">Sin stock registrado.</p>';
 
@@ -615,23 +614,19 @@ Fecha,Ventas,Gastos,Efectivo Final,Banco Final
       document.getElementById("listaFiados").innerHTML = estado.fiados.length ? estado.fiados.map(function(f, i) {
         return '<li class="py-2.5 flex justify-between items-center">' +
           '<div><p class="font-bold">' + f.cliente + ' <span class="text-amber-600">$' + Number(f.monto).toFixed(2) + '</span></p>' +
-          '<p class="text-xs text-slate-400">' + (f.detalle || "Sin detalle") + ' • ' + (f.fecha || "") + '</p></div>' +
+          '<p class="text-xs text-slate-400">' + (f.detalle || "Sin detalle") + ' • ' + f.fecha + '</p></div>' +
           '<button type="button" onclick="cobrarFiado(' + i + ')" class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg text-xs font-bold">✓ Cobrar</button>' +
           '</li>';
       }).join("") : '<p class="text-xs text-slate-400 py-2">Sin cuentas por cobrar.</p>';
 
       document.getElementById("listaHistorial").innerHTML = estado.historial.length ? estado.historial.map(function(h) {
         return '<div class="border rounded-xl p-3 bg-slate-50 text-xs">' +
-          '<div class="flex justify-between font-bold text-[#0B2545] border-b pb-1 mb-1">' +
-          '<span>📅 ' + h.fecha + '</span><span>Total: $' + (Number(h.efectivoFinal) + Number(h.bancoFinal)).toFixed(2) + '</span>' +
-          '</div>' +
+          '<div class="flex justify-between font-bold text-[#0B2545] border-b pb-1 mb-1"><span>📅 ' + h.fecha + '</span><span>Total: $' + (Number(h.efectivoFinal) + Number(h.bancoFinal)).toFixed(2) + '</span></div>' +
           '<p class="text-emerald-700">Ventas: +$' + Number(h.ventas).toFixed(2) + ' | Gastos: -$' + Number(h.gastos).toFixed(2) + '</p>' +
           '<p class="text-slate-500">Efectivo: $' + Number(h.efectivoFinal).toFixed(2) + ' | Banco: $' + Number(h.bancoFinal).toFixed(2) + '</p>' +
           '</div>';
       }).join("") : '<p class="text-xs text-slate-400 py-2">Aún no hay jornadas archivadas.</p>';
     }
-
-    renderizar();
   </script>
 </body>
 </html>
