@@ -19,34 +19,43 @@
 </head>
 <body class="pb-24 select-none text-slate-800">
 
-  <!-- PANTALLA DE BLOQUEO PIN 8788 -->
+  <!-- PANTALLA DE ACCESO CON PIN NATIVO 8788 -->
   <div id="pantalla-pin" class="fixed inset-0 bg-navy z-50 flex flex-col items-center justify-center p-6 text-white">
     <img src="logo.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/53/53283.png'" class="w-24 h-24 rounded-full border-4 border-gold bg-white object-cover mb-4 shadow-xl">
     <h1 class="font-stadium text-2xl uppercase tracking-wider text-gold">La Casa del Hincha</h1>
     <p class="text-xs text-slate-300 mb-6">Ingresa el PIN de Acceso</p>
     
-    <div class="flex gap-3 mb-6">
-      <div id="dot1" class="w-4 h-4 rounded-full border-2 border-amber-400"></div>
-      <div id="dot2" class="w-4 h-4 rounded-full border-2 border-amber-400"></div>
-      <div id="dot3" class="w-4 h-4 rounded-full border-2 border-amber-400"></div>
-      <div id="dot4" class="w-4 h-4 rounded-full border-2 border-amber-400"></div>
-    </div>
-
-    <div class="grid grid-cols-3 gap-3 max-w-xs w-full" id="teclado-pin">
-      <button type="button" data-num="1" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">1</button>
-      <button type="button" data-num="2" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">2</button>
-      <button type="button" data-num="3" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">3</button>
-      <button type="button" data-num="4" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">4</button>
-      <button type="button" data-num="5" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">5</button>
-      <button type="button" data-num="6" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">6</button>
-      <button type="button" data-num="7" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">7</button>
-      <button type="button" data-num="8" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">8</button>
-      <button type="button" data-num="9" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">9</button>
-      <button type="button" id="btn-borrar-pin" class="bg-red-900/60 active:bg-red-700 py-4 rounded-2xl font-bold text-sm">Borrar</button>
-      <button type="button" data-num="0" class="btn-num bg-white/10 active:bg-amber-500 active:text-slate-900 py-4 rounded-2xl font-stadium text-2xl">0</button>
-      <button type="button" id="btn-ok-pin" class="bg-emerald-600 active:bg-emerald-500 py-4 rounded-2xl font-bold text-sm">OK</button>
-    </div>
+    <form id="form-pin" onsubmit="event.preventDefault(); verificarPinNativo();" class="w-full max-w-xs space-y-4">
+      <input type="password" id="input-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autofocus
+        class="w-full text-center text-3xl tracking-[0.6em] font-bold bg-white/10 border-2 border-amber-400 rounded-2xl py-4 text-white placeholder-slate-400 focus:outline-none focus:bg-white/20">
+      <p id="error-pin" class="text-red-400 text-xs text-center font-bold hidden">PIN incorrecto. Intenta nuevamente.</p>
+      <button type="submit" onclick="verificarPinNativo()" class="w-full bg-amber-500 active:bg-amber-400 text-slate-900 font-stadium text-xl uppercase py-3.5 rounded-2xl shadow-lg tracking-wider">
+        ENTRAR
+      </button>
+    </form>
   </div>
+
+  <!-- SCRIPT INMEDIATO DE DESBLOQUEO (INDEPENDIENTE DE FIREBASE) -->
+  <script>
+    function verificarPinNativo() {
+      var val = document.getElementById('input-pin').value.trim();
+      if (val === '8788') {
+        document.getElementById('pantalla-pin').style.display = 'none';
+        document.getElementById('error-pin').classList.add('hidden');
+        document.getElementById('input-pin').value = '';
+        if (window.iniciarSincronizacion) window.iniciarSincronizacion();
+      } else {
+        document.getElementById('error-pin').classList.remove('hidden');
+        document.getElementById('input-pin').value = '';
+        document.getElementById('input-pin').focus();
+      }
+    }
+    document.getElementById('input-pin').addEventListener('input', function() {
+      if (this.value.length === 4) {
+        verificarPinNativo();
+      }
+    });
+  </script>
 
   <!-- ENCABEZADO -->
   <header class="bg-navy text-white p-3.5 shadow-lg sticky top-0 z-20 border-b-4 border-gold flex justify-between items-center">
@@ -180,6 +189,7 @@
           </button>
         </div>
       </section>
+
       <section class="bg-white p-4 rounded-2xl shadow-sm">
         <h3 class="font-bold text-slate-700 mb-2 text-sm">Deudas por Cobrar en la Liga</h3>
         <ul id="listaFiados" class="divide-y text-sm"></ul>
@@ -225,61 +235,21 @@
   </nav>
 
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    (function() {
       const DB_BASE = "https://lacasadelhincha-default-rtdb.firebaseio.com";
-      const PIN_CORRECTO = "8788";
-      let pinIngresado = "";
 
       let estado = JSON.parse(localStorage.getItem('casaHinchaData')) || {
         cajaInicial: 0, bancoInicial: 0, movimientos: [], inventario: [], compras: [], fiados: [], historial: [], canalNtfy: 'lchkioskouio2026'
       };
 
-      // --- 1. LÓGICA DEL PIN ---
-      function actualizarPuntosPin() {
-        for (let i = 1; i <= 4; i++) {
-          const dot = document.getElementById('dot' + i);
-          dot.className = i <= pinIngresado.length
-            ? "w-4 h-4 rounded-full bg-amber-400 border-2 border-amber-400"
-            : "w-4 h-4 rounded-full border-2 border-amber-400";
-        }
-      }
-
-      function validarPin() {
-        if (pinIngresado === PIN_CORRECTO) {
-          document.getElementById('pantalla-pin').classList.add('hidden');
-          cargarDesdeFirebase();
-        } else {
-          alert("PIN incorrecto");
-          pinIngresado = "";
-          actualizarPuntosPin();
-        }
-      }
-
-      document.querySelectorAll('.btn-num').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (pinIngresado.length < 4) {
-            pinIngresado += btn.getAttribute('data-num');
-            actualizarPuntosPin();
-            if (pinIngresado.length === 4) setTimeout(validarPin, 120);
-          }
-        });
-      });
-
-      document.getElementById('btn-borrar-pin').addEventListener('click', () => {
-        pinIngresado = pinIngresado.slice(0, -1);
-        actualizarPuntosPin();
-      });
-
-      document.getElementById('btn-ok-pin').addEventListener('click', validarPin);
-
       document.getElementById('btn-bloquear').addEventListener('click', () => {
-        pinIngresado = "";
-        actualizarPuntosPin();
-        document.getElementById('pantalla-pin').classList.remove('hidden');
+        document.getElementById('pantalla-pin').style.display = 'flex';
+        document.getElementById('input-pin').value = '';
+        document.getElementById('input-pin').focus();
       });
 
-      // --- 2. SINCRONIZACIÓN DIRECTA CON FIREBASE (REST) ---
-      async function cargarDesdeFirebase() {
+      // SINCRONIZACIÓN DIRECTA CON FIREBASE (REST)
+      window.iniciarSincronizacion = async function() {
         try {
           const r1 = await fetch(`${DB_BASE}/kioskoHincha_8788.json`);
           let d = await r1.json();
@@ -303,7 +273,7 @@
           }
         } catch (e) { console.error("Sync Firebase:", e); }
         renderizar();
-      }
+      };
 
       async function guardarTodo() {
         localStorage.setItem('casaHinchaData', JSON.stringify(estado));
@@ -317,7 +287,7 @@
         } catch (e) { console.error("Error guardando en Firebase:", e); }
       }
 
-      // --- 3. NOTIFICACIONES NTFY ---
+      // NOTIFICACIONES NTFY
       async function enviarPush(titulo, mensaje, programarUnix = null) {
         const canal = (estado.canalNtfy || 'lchkioskouio2026').trim();
         let url = `https://ntfy.sh/${encodeURIComponent(canal)}`;
@@ -332,7 +302,7 @@
         } catch (e) { return false; }
       }
 
-      // --- 4. NAVEGACIÓN PESTAÑAS ---
+      // NAVEGACIÓN PESTAÑAS
       document.querySelectorAll('.btn-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           const tab = btn.getAttribute('data-tab');
@@ -349,7 +319,7 @@
         });
       });
 
-      // --- 5. ACCIONES DE JORNADA ---
+      // JORNADA
       document.getElementById('btn-apertura').addEventListener('click', async () => {
         estado.cajaInicial = parseFloat(document.getElementById('inCaja').value) || 0;
         estado.bancoInicial = parseFloat(document.getElementById('inBanco').value) || 0;
@@ -393,7 +363,7 @@ Fiados pendientes: $${fi.toFixed(2)}`);
         alert('Resumen de cierre enviado.');
       });
 
-      // --- 6. INVENTARIO Y COMPRAS ---
+      // INVENTARIO Y COMPRAS
       document.getElementById('btn-add-inv').addEventListener('click', () => {
         const producto = document.getElementById('invProducto').value.trim();
         const cantidad = parseInt(document.getElementById('invCantidad').value);
@@ -432,7 +402,7 @@ Programado: ${etiqueta}`, unix);
         alert('Lista enviada a ambos celulares.');
       });
 
-      // --- 7. FIADOS ---
+      // FIADOS
       document.getElementById('btn-add-fiado').addEventListener('click', async () => {
         const cliente = document.getElementById('fiadoCliente').value.trim();
         const detalle = document.getElementById('fiadoDetalle').value.trim();
@@ -451,7 +421,7 @@ Total por cobrar: $${totalFiados.toFixed(2)}`);
         alert('Fiado guardado y notificado.');
       });
 
-      // --- 8. AJUSTES E HISTORIAL ---
+      // AJUSTES E HISTORIAL
       document.getElementById('btn-save-canal').addEventListener('click', async () => {
         estado.canalNtfy = document.getElementById('canalNtfy').value.trim();
         await guardarTodo();
@@ -522,7 +492,7 @@ Fecha,Ventas,Gastos,Efectivo Final,Banco Final
       document.getElementById('btn-csv-top').addEventListener('click', exportarCSV);
       document.getElementById('btn-csv-hist').addEventListener('click', exportarCSV);
 
-      // --- 9. CÁLCULOS Y RENDERIZADO ---
+      // CÁLCULOS Y RENDERIZADO
       function calcularTotales() {
         let ef = estado.cajaInicial;
         let ba = estado.bancoInicial;
@@ -625,7 +595,7 @@ Fecha,Ventas,Gastos,Efectivo Final,Banco Final
       }
 
       renderizar();
-    });
+    })();
   </script>
 </body>
 </html>
