@@ -551,7 +551,7 @@
 
     function cobrarPorWhatsApp(i) {
       var f = estado.fiados[i];
-      var msg = 'Hola ' + f.cliente + ', te saludamos de *La Casa del Hincha* ⚽. Te recordamos tu saldo pendiente de *$' + Number(f.monto).toFixed(2) + '* (' + (f.detalle || 'consumo en el kiosko') + '). ¡Gracias por tu apoyo!';
+      var msg = 'Hola ' + f.cliente + ', te saludamos de *La Casa del Hincha* \u26BD\uD83E\uDD45. Te recordamos tu saldo pendiente de *$' + Number(f.monto).toFixed(2) + '* (' + (f.detalle || 'consumo en el kiosko') + '). ¡Gracias por tu apoyo!';
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
 
