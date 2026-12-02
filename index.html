@@ -23,10 +23,13 @@
   <div id="pantalla-pin" class="fixed inset-0 bg-navy z-50 flex flex-col items-center justify-center p-6 text-white">
     <img src="logo.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/53/53283.png'" class="w-24 h-24 rounded-full border-4 border-gold bg-white object-cover mb-4 shadow-xl">
     <h1 class="font-stadium text-2xl uppercase tracking-wider text-gold">La Casa del Hincha</h1>
-    <p class="text-xs text-slate-300 mb-5">Ingresa el PIN de Acceso</p>
+    <p class="text-xs text-slate-300 mb-6">Ingresa el PIN de Acceso</p>
+    
     <div class="w-full max-w-xs space-y-3">
-      <input type="password" id="input-pin" inputmode="numeric" maxlength="4" placeholder="••••" onkeyup="if(this.value.length===4){verificarPin();}" class="w-full text-center text-3xl tracking-[0.6em] font-bold bg-white/10 border-2 border-amber-400 rounded-2xl py-3.5 text-white outline-none focus:bg-white/20">
-      <button type="button" onclick="verificarPin()" class="w-full bg-amber-500 active:bg-amber-400 text-slate-900 font-bold py-3.5 rounded-2xl text-base shadow-lg">ENTRAR</button>
+      <input type="password" id="input-pin" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••" oninput="comprobarPinAuto()" class="w-full text-center text-3xl tracking-[0.5em] font-bold bg-white/10 border-2 border-amber-400 rounded-2xl py-3 text-white outline-none focus:bg-white/20">
+      <button type="button" onclick="verificarPinManual()" class="w-full bg-amber-500 active:bg-amber-400 text-slate-900 font-stadium text-xl uppercase py-3 rounded-2xl shadow-lg">
+        ENTRAR
+      </button>
     </div>
   </div>
 
@@ -42,7 +45,7 @@
     <div class="flex items-center gap-1.5">
       <button type="button" onclick="cargarDesdeFirebase(true)" class="bg-white/10 text-emerald-300 p-2 rounded-xl text-xs font-bold" title="Sincronizar">🔄</button>
       <button type="button" onclick="bloquearApp()" class="bg-white/10 text-amber-300 p-2 rounded-xl text-xs font-bold" title="Bloquear">🔒</button>
-      <button type="button" onclick="exportarCSV()" class="bg-amber-500 text-slate-900 text-xs px-2.5 py-2 rounded-xl font-bold shadow">📥 Excel</button>
+      <button type="button" onclick="exportarCSV()" class="bg-amber-500 text-slate-900 text-xs px-2.5 py-2 rounded-xl font-bold shadow">📥 Excel/CSV</button>
     </div>
   </header>
 
@@ -81,22 +84,20 @@
             <input type="number" id="inBanco" step="0.01" placeholder="0.00" class="w-full border-2 border-slate-200 rounded-xl p-2.5 mt-1 text-lg font-bold">
           </div>
         </div>
-        <button type="button" onclick="iniciarJornada()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">
+        <button type="button" onclick="guardarApertura()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">
           🔔 Iniciar Jornada y Notificar
         </button>
       </section>
 
       <section class="bg-white p-4 rounded-2xl shadow-sm border-t-4 border-amber-500">
-        <h2 class="font-stadium text-lg uppercase text-slate-800 mb-3">🍔🍺 Registro Rápido de Jornada</h2>
-        <div class="flex gap-1.5 overflow-x-auto pb-2 mb-2 text-xs">
-          <button type="button" onclick="rapido('Papipollo')" class="bg-amber-100 text-amber-900 font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">🍗 Papipollo</button>
-          <button type="button" onclick="rapido('Salchipapas')" class="bg-amber-100 text-amber-900 font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">🌭 Salchipapas</button>
-          <button type="button" onclick="rapido('Cerveza / Bielas')" class="bg-amber-100 text-amber-900 font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">🍺 Cerveza</button>
-          <button type="button" onclick="rapido('Cola / Hidratante')" class="bg-amber-100 text-amber-900 font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">🥤 Bebida</button>
+        <div class="flex justify-between items-center mb-2">
+          <h2 class="font-stadium text-lg uppercase text-slate-800">🍔🍺 Registro Rápido</h2>
+          <button type="button" onclick="limpiarFormVenta()" class="text-[11px] text-slate-400 underline">Limpiar</button>
         </div>
+        <div id="contenedor-botones-rapidos" class="grid grid-cols-2 gap-1.5 mb-2.5 text-xs"></div>
 
         <div class="grid grid-cols-2 gap-2 mb-2">
-          <input type="text" id="movConcepto" placeholder="Detalle (Ej: 3 bielas + 2 salchipapas)" class="col-span-2 border rounded-xl p-2.5 text-sm">
+          <input type="text" id="movConcepto" placeholder="Detalle (Ej: 2 Papipollo + Cerveza)" class="col-span-2 border rounded-xl p-2.5 text-sm">
           <input type="number" id="movMonto" step="0.01" placeholder="$ Monto" class="border rounded-xl p-2.5 text-sm font-bold">
           <select id="movMetodo" class="border rounded-xl p-2.5 text-sm bg-white font-semibold">
             <option value="efectivo">💵 Efectivo</option>
@@ -122,19 +123,37 @@
     <!-- 2. INVENTARIO Y COMPRAS -->
     <div id="tab-inventario" class="hidden space-y-4">
       <section class="bg-white p-4 rounded-2xl shadow-sm border-t-4 border-[#0B2545]">
-        <h2 class="font-stadium text-lg uppercase text-[#0B2545] mb-1">📦 Inventario Actual</h2>
-        <div class="flex gap-2 mb-3">
-          <input type="text" id="invProducto" placeholder="Producto (Ej: Pan, Salchichas)" class="w-2/3 border rounded-xl p-2.5 text-sm">
-          <input type="number" id="invCantidad" placeholder="Cant." class="w-1/3 border rounded-xl p-2.5 text-sm font-bold">
+        <div class="flex justify-between items-center mb-1">
+          <h2 class="font-stadium text-lg uppercase text-[#0B2545]">📦 Inventario por Paquete / Unidad</h2>
+          <span class="text-[11px] font-bold bg-blue-100 text-[#0B2545] px-2 py-0.5 rounded-full" id="totalValorStock">Valor: $0.00</span>
         </div>
-        <button type="button" onclick="agregarInventario()" class="w-full bg-[#0B2545] text-white font-bold py-2.5 rounded-xl text-sm shadow">+ Registrar en Stock</button>
+        <p class="text-[11px] text-slate-500 mb-3">Ingresa el paquete/funda comprada y su precio de venta individual.</p>
+        
+        <div class="space-y-2 mb-3">
+          <input type="text" id="invProducto" placeholder="Producto (Ej: Funda Caramelos, Jaba Cerveza)" class="w-full border rounded-xl p-2.5 text-sm">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 block">Unid. x Paquete</label>
+              <input type="number" id="invUnidadesPaquete" placeholder="Ej: 100" class="w-full border rounded-xl p-2 text-sm font-bold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 block">Costo Paquete ($)</label>
+              <input type="number" id="invCostoPaquete" step="0.01" placeholder="Ej: 4.00" class="w-full border rounded-xl p-2 text-sm font-bold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 block">Venta c/u ($)</label>
+              <input type="number" id="invPrecioUnit" step="0.01" placeholder="Ej: 0.10" class="w-full border rounded-xl p-2 text-sm font-bold text-emerald-700">
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="agregarInventario()" class="w-full bg-[#0B2545] text-white font-bold py-2.5 rounded-xl text-sm shadow">+ Registrar Paquete en Stock</button>
         <ul id="listaInventario" class="divide-y mt-3 text-sm"></ul>
       </section>
 
       <section class="bg-white p-4 rounded-2xl shadow-sm border-t-4 border-crimson">
         <div class="flex justify-between items-center mb-2">
           <h2 class="font-stadium text-lg uppercase text-crimson">🗓️ Compras Próximo Finde</h2>
-          <button type="button" onclick="enviarListaCompras()" class="bg-red-100 text-red-800 text-xs font-bold px-2.5 py-1.5 rounded-lg">🔔 Enviar Ahora</button>
+          <button type="button" onclick="enviarListaComprasAhora()" class="bg-red-100 text-red-800 text-xs font-bold px-2.5 py-1.5 rounded-lg">🔔 Enviar Ahora</button>
         </div>
         <div class="space-y-2 mb-3">
           <input type="text" id="compraProducto" placeholder="Qué comprar (Ej: 4 jabas cerveza)" class="w-full border rounded-xl p-2.5 text-sm">
@@ -182,6 +201,13 @@
 
     <!-- 5. AJUSTES -->
     <div id="tab-config" class="hidden space-y-4">
+      <section class="bg-white p-4 rounded-2xl shadow-sm space-y-2.5 border-t-4 border-amber-500">
+        <h2 class="font-stadium text-lg uppercase text-[#0B2545]">🏷️ Precios de Botones Rápidos</h2>
+        <p class="text-xs text-slate-500">Modifica el nombre o precio de tus 4 productos principales:</p>
+        <div id="form-precios-rapidos" class="space-y-2"></div>
+        <button type="button" onclick="guardarPreciosRapidos()" class="w-full bg-amber-500 text-slate-900 font-bold py-2.5 rounded-xl text-sm shadow">💾 Guardar Precios</button>
+      </section>
+
       <section class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border-t-4 border-[#0B2545]">
         <h2 class="font-stadium text-lg uppercase text-[#0B2545]">⚙️ Notificaciones Push (ntfy)</h2>
         <input type="text" id="canalNtfy" placeholder="lchkioskouio2026" class="w-full border rounded-xl p-2.5 text-sm font-mono bg-slate-50">
@@ -198,20 +224,27 @@
 
   </main>
 
-  <!-- NAVEGACIÓN INFERIOR -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
   <nav class="fixed bottom-0 left-0 right-0 bg-navy text-slate-300 border-t-2 border-gold flex justify-around py-2 z-30 shadow-2xl">
-    <button type="button" id="btn-tab-caja" onclick="cambiarTab('caja')" class="w-1/5 flex flex-col items-center text-amber-400 font-bold text-[11px]"><span class="text-lg">⚽</span>Jornada</button>
-    <button type="button" id="btn-tab-inventario" onclick="cambiarTab('inventario')" class="w-1/5 flex flex-col items-center text-slate-300 text-[11px]"><span class="text-lg">📦</span>Stock</button>
-    <button type="button" id="btn-tab-fiados" onclick="cambiarTab('fiados')" class="w-1/5 flex flex-col items-center text-slate-300 text-[11px]"><span class="text-lg">🟨</span>Fiados</button>
-    <button type="button" id="btn-tab-historial" onclick="cambiarTab('historial')" class="w-1/5 flex flex-col items-center text-slate-300 text-[11px]"><span class="text-lg">🏆</span>Historial</button>
-    <button type="button" id="btn-tab-config" onclick="cambiarTab('config')" class="w-1/5 flex flex-col items-center text-slate-300 text-[11px]"><span class="text-lg">⚙️</span>Ajustes</button>
+    <button type="button" id="tabbtn-caja" onclick="cambiarTab('caja')" class="w-1/5 flex flex-col items-center text-amber-400 font-bold text-[11px]"><span class="text-lg">⚽</span>Jornada</button>
+    <button type="button" id="tabbtn-inventario" onclick="cambiarTab('inventario')" class="w-1/5 flex flex-col items-center text-slate-300 text-[11px]"><span class="text-lg">📦</span>Stock</button>
+    <button type="button" id="tabbtn-fiados" onclick="cambiarTab('fiados')" class="w-1/5 flex flex-col items-center text-slate-300 text-[11px]"><span class="text-lg">🟨</span>Fiados</button>
+    <button type="button" id="tabbtn-historial" onclick="cambiarTab('historial')" class="w-1/5 flex flex-col items-center text-slate-300 text-[11px]"><span class="text-lg">🏆</span>Historial</button>
+    <button type="button" id="tabbtn-config" onclick="cambiarTab('config')" class="w-1/5 flex flex-col items-center text-slate-300 text-[11px]"><span class="text-lg">⚙️</span>Ajustes</button>
   </nav>
 
   <script>
     var DB_BASE = "https://lacasadelhincha-default-rtdb.firebaseio.com";
-    var PIN_OK = "8788";
+    var PIN_CORRECTO = "8788";
 
-    var estado = {
+    var productosDefault = [
+      { icono: "🍗", nombre: "Papipollo", precio: 2.50 },
+      { icono: "🌭", nombre: "Salchipapas", precio: 1.50 },
+      { icono: "🍺", nombre: "Cerveza", precio: 1.50 },
+      { icono: "🥤", nombre: "Bebida", precio: 1.00 }
+    ];
+
+    var estado = JSON.parse(localStorage.getItem('casaHinchaData') || 'null') || {
       cajaInicial: 0,
       bancoInicial: 0,
       movimientos: [],
@@ -219,213 +252,230 @@
       compras: [],
       fiados: [],
       historial: [],
-      canalNtfy: "lchkioskouio2026"
+      productosRapidos: productosDefault,
+      canalNtfy: 'lchkioskouio2026'
     };
 
-    try {
-      var guardadoLocal = localStorage.getItem("casaHinchaData");
-      if (guardadoLocal) {
-        var parsed = JSON.parse(guardadoLocal);
-        if (parsed && typeof parsed === "object") {
-          estado.cajaInicial = Number(parsed.cajaInicial) || 0;
-          estado.bancoInicial = Number(parsed.bancoInicial) || 0;
-          estado.movimientos = Array.isArray(parsed.movimientos) ? parsed.movimientos : [];
-          estado.inventario = Array.isArray(parsed.inventario) ? parsed.inventario : [];
-          estado.compras = Array.isArray(parsed.compras) ? parsed.compras : [];
-          estado.fiados = Array.isArray(parsed.fiados) ? parsed.fiados : [];
-          estado.historial = Array.isArray(parsed.historial) ? parsed.historial : [];
-          estado.canalNtfy = parsed.canalNtfy || "lchkioskouio2026";
-        }
-      }
-    } catch (e) {}
+    if (!estado.productosRapidos || !estado.productosRapidos.length) {
+      estado.productosRapidos = productosDefault;
+    }
 
-    function verificarPin() {
-      var val = document.getElementById("input-pin").value;
-      if (val === PIN_OK) {
-        document.getElementById("pantalla-pin").classList.add("hidden");
-        document.getElementById("input-pin").value = "";
-        renderizar();
-        cargarDesdeFirebase(false);
+    // --- 1. DESBLOQUEO PIN ---
+    function desbloquearExito() {
+      document.getElementById('pantalla-pin').style.display = 'none';
+      cargarDesdeFirebase(false);
+    }
+
+    function comprobarPinAuto() {
+      var val = document.getElementById('input-pin').value;
+      if (val === PIN_CORRECTO) {
+        desbloquearExito();
+      }
+    }
+
+    function verificarPinManual() {
+      var val = document.getElementById('input-pin').value;
+      if (val === PIN_CORRECTO) {
+        desbloquearExito();
       } else {
         alert("PIN incorrecto");
-        document.getElementById("input-pin").value = "";
+        document.getElementById('input-pin').value = "";
+        document.getElementById('input-pin').focus();
       }
     }
 
     function bloquearApp() {
-      document.getElementById("input-pin").value = "";
-      document.getElementById("pantalla-pin").classList.remove("hidden");
+      document.getElementById('input-pin').value = "";
+      document.getElementById('pantalla-pin').style.display = 'flex';
     }
 
+    // --- 2. NAVEGACIÓN PESTAÑAS ---
     function cambiarTab(tab) {
-      var tabs = ["caja", "inventario", "fiados", "historial", "config"];
+      var tabs = ['caja', 'inventario', 'fiados', 'historial', 'config'];
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
-        document.getElementById("tab-" + t).classList.add("hidden");
-        var btn = document.getElementById("btn-tab-" + t);
-        btn.classList.remove("text-amber-400", "font-bold");
-        btn.classList.add("text-slate-300");
+        document.getElementById('tab-' + t).classList.add('hidden');
+        var btn = document.getElementById('tabbtn-' + t);
+        btn.classList.remove('text-amber-400', 'font-bold');
+        btn.classList.add('text-slate-300');
       }
-      document.getElementById("tab-" + tab).classList.remove("hidden");
-      var activo = document.getElementById("btn-tab-" + tab);
-      activo.classList.remove("text-slate-300");
-      activo.classList.add("text-amber-400", "font-bold");
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      var activeBtn = document.getElementById('tabbtn-' + tab);
+      activeBtn.classList.remove('text-slate-300');
+      activeBtn.classList.add('text-amber-400', 'font-bold');
     }
 
+    // --- 3. FIREBASE SYNC DIRECTO ---
     function cargarDesdeFirebase(notificar) {
       fetch(DB_BASE + "/.json")
         .then(function(res) { return res.json(); })
         .then(function(root) {
-          if (!root) {
-            if (notificar) alert("Base de datos vacía.");
-            return;
+          if (root) {
+            var d = root.kioskoHincha_8788 || root.kioskoHincha || (root.fiados ? root : null);
+            if (d) {
+              estado.cajaInicial = Number(d.cajaInicial) || 0;
+              estado.bancoInicial = Number(d.bancoInicial) || 0;
+              estado.movimientos = Array.isArray(d.movimientos) ? d.movimientos : (d.movimientos ? Object.values(d.movimientos) : []);
+              estado.inventario = Array.isArray(d.inventario) ? d.inventario : (d.inventario ? Object.values(d.inventario) : []);
+              estado.compras = Array.isArray(d.compras) ? d.compras : (d.compras ? Object.values(d.compras) : []);
+              estado.fiados = Array.isArray(d.fiados) ? d.fiados : (d.fiados ? Object.values(d.fiados) : []);
+              estado.historial = Array.isArray(d.historial) ? d.historial : (d.historial ? Object.values(d.historial) : []);
+              if (Array.isArray(d.productosRapidos) && d.productosRapidos.length) {
+                estado.productosRapidos = d.productosRapidos;
+              }
+              estado.canalNtfy = d.canalNtfy || estado.canalNtfy || 'lchkioskouio2026';
+              localStorage.setItem('casaHinchaData', JSON.stringify(estado));
+            }
           }
-          var d = root.kioskoHincha_8788 || root.kioskoHincha || root;
-          if (d && typeof d === "object") {
-            estado.cajaInicial = Number(d.cajaInicial) || 0;
-            estado.bancoInicial = Number(d.bancoInicial) || 0;
-            estado.movimientos = Array.isArray(d.movimientos) ? d.movimientos : [];
-            estado.inventario = Array.isArray(d.inventario) ? d.inventario : [];
-            estado.compras = Array.isArray(d.compras) ? d.compras : [];
-            estado.fiados = Array.isArray(d.fiados) ? d.fiados : [];
-            estado.historial = Array.isArray(d.historial) ? d.historial : [];
-            estado.canalNtfy = d.canalNtfy || estado.canalNtfy || "lchkioskouio2026";
-            localStorage.setItem("casaHinchaData", JSON.stringify(estado));
-            renderizar();
-            if (notificar) alert("Datos sincronizados con Firebase.");
-          }
+          renderizar();
+          if (notificar) alert("Datos sincronizados con Firebase.");
         })
-        .catch(function() {
-          if (notificar) alert("No se pudo conectar con Firebase.");
+        .catch(function(err) {
+          console.error(err);
+          renderizar();
         });
     }
 
     function guardarTodo() {
-      localStorage.setItem("casaHinchaData", JSON.stringify(estado));
+      localStorage.setItem('casaHinchaData', JSON.stringify(estado));
       renderizar();
-      fetch(DB_BASE + "/kioskoHincha_8788.json", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+      return fetch(DB_BASE + "/kioskoHincha_8788.json", {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(estado)
-      }).catch(function(e) { console.log(e); });
+      }).catch(function(e) { console.error(e); });
     }
 
+    // --- 4. NOTIFICACIONES NTFY CON X-AT ---
     function enviarPush(titulo, mensaje, programarUnix) {
-      var canal = (estado.canalNtfy || "lchkioskouio2026").trim();
+      var canal = (estado.canalNtfy || 'lchkioskouio2026').trim();
       var url = "https://ntfy.sh/" + encodeURIComponent(canal);
-      var hdrs = { "Title": titulo };
+      var cabeceras = {
+        'Title': titulo.replace(/[^\x20-\x7E]/g, '')
+      };
       if (programarUnix) {
-        hdrs["X-At"] = String(programarUnix);
+        cabeceras['X-At'] = String(programarUnix);
       }
       return fetch(url, {
-        method: "POST",
+        method: 'POST',
         body: mensaje,
-        headers: hdrs
-      }).then(function(r) {
-        if (!r.ok) {
-          return r.text().then(function(txt) {
-            return { ok: false, error: txt };
-          });
-        }
-        return { ok: true };
-      }).catch(function(err) {
-        return { ok: false, error: err.message };
+        headers: cabeceras
+      }).then(function(res) { return res.ok; }).catch(function() { return false; });
+    }
+
+    // --- 5. JORNADA Y BOTONES RÁPIDOS CON PRECIO ---
+    function guardarApertura() {
+      estado.cajaInicial = parseFloat(document.getElementById('inCaja').value) || 0;
+      estado.bancoInicial = parseFloat(document.getElementById('inBanco').value) || 0;
+      guardarTodo().then(function() {
+        var total = (estado.cajaInicial + estado.bancoInicial).toFixed(2);
+        return enviarPush('APERTURA - LA CASA DEL HINCHA', 'Efectivo: $' + estado.cajaInicial.toFixed(2) + '\nBanco: $' + estado.bancoInicial.toFixed(2) + '\nTOTAL INICIAL: $' + total, null);
+      }).then(function() {
+        alert('Jornada iniciada y notificación enviada.');
       });
     }
 
-    function iniciarJornada() {
-      estado.cajaInicial = parseFloat(document.getElementById("inCaja").value) || 0;
-      estado.bancoInicial = parseFloat(document.getElementById("inBanco").value) || 0;
-      guardarTodo();
-      var total = (estado.cajaInicial + estado.bancoInicial).toFixed(2);
-      var msg = "Efectivo: $" + estado.cajaInicial.toFixed(2) + "\nBanco: $" + estado.bancoInicial.toFixed(2) + "\nTOTAL INICIAL: $" + total;
-      enviarPush("APERTURA - LA CASA DEL HINCHA", msg, null).then(function() {
-        alert("Jornada iniciada y notificación enviada.");
-      });
+    function seleccionarRapido(index) {
+      var p = estado.productosRapidos[index];
+      if (!p) return;
+      var inputConc = document.getElementById('movConcepto');
+      var inputMont = document.getElementById('movMonto');
+      var actualConc = inputConc.value.trim();
+      var actualMont = parseFloat(inputMont.value) || 0;
+
+      inputConc.value = actualConc ? (actualConc + ' + ' + p.nombre) : p.nombre;
+      inputMont.value = (actualMont + Number(p.precio)).toFixed(2);
     }
 
-    function rapido(texto) {
-      document.getElementById("movConcepto").value = texto;
-      document.getElementById("movMonto").focus();
+    function limpiarFormVenta() {
+      document.getElementById('movConcepto').value = '';
+      document.getElementById('movMonto').value = '';
     }
 
     function agregarMovimiento(tipo) {
-      var concepto = document.getElementById("movConcepto").value.trim() || (tipo === "ingreso" ? "Venta" : "Gasto");
-      var monto = parseFloat(document.getElementById("movMonto").value);
-      var metodo = document.getElementById("movMetodo").value;
-      if (!monto || monto <= 0) {
-        alert("Ingresa un monto válido");
-        return;
-      }
-      estado.movimientos.unshift({
-        hora: new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" }),
-        tipo: tipo,
-        concepto: concepto,
-        monto: monto,
-        metodo: metodo
-      });
-      document.getElementById("movConcepto").value = "";
-      document.getElementById("movMonto").value = "";
+      var concepto = document.getElementById('movConcepto').value.trim() || (tipo === 'ingreso' ? 'Venta' : 'Gasto');
+      var monto = parseFloat(document.getElementById('movMonto').value);
+      var metodo = document.getElementById('movMetodo').value;
+      if (!monto || monto <= 0) return alert('Ingresa un monto válido');
+      var d = new Date();
+      var hora = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+      estado.movimientos.unshift({ hora: hora, tipo: tipo, concepto: concepto, monto: monto, metodo: metodo });
+      limpiarFormVenta();
       guardarTodo();
     }
 
     function enviarCierre() {
-      var t = calcularTotales();
-      var msg = "Efectivo final: $" + t.ef.toFixed(2) + "\nBanco final: $" + t.ba.toFixed(2) + "\nFiados pendientes: $" + t.fi.toFixed(2);
-      enviarPush("CIERRE - LA CASA DEL HINCHA", msg, null).then(function() {
-        alert("Resumen de cierre enviado.");
-      });
+      var tot = calcularTotales();
+      enviarPush('CIERRE - LA CASA DEL HINCHA', 'Efectivo final: $' + tot.ef.toFixed(2) + '\nBanco final: $' + tot.ba.toFixed(2) + '\nFiados pendientes: $' + tot.fi.toFixed(2), null)
+        .then(function() { alert('Resumen de cierre enviado.'); });
     }
 
+    // --- 6. INVENTARIO POR PAQUETE Y UNIDAD + COMPRAS ---
     function agregarInventario() {
-      var producto = document.getElementById("invProducto").value.trim();
-      var cantidad = parseInt(document.getElementById("invCantidad").value, 10);
-      if (!producto || isNaN(cantidad)) {
-        alert("Escribe producto y cantidad");
-        return;
+      var producto = document.getElementById('invProducto').value.trim();
+      var unidPaquete = parseInt(document.getElementById('invUnidadesPaquete').value, 10);
+      var costoPaquete = parseFloat(document.getElementById('invCostoPaquete').value) || 0;
+      var precioUnit = parseFloat(document.getElementById('invPrecioUnit').value) || 0;
+
+      if (!producto || isNaN(unidPaquete) || unidPaquete <= 0) {
+        return alert('Escribe el nombre del producto y cuántas unidades trae el paquete');
       }
-      estado.inventario.push({ producto: producto, cantidad: cantidad });
-      document.getElementById("invProducto").value = "";
-      document.getElementById("invCantidad").value = "";
+
+      estado.inventario.push({
+        producto: producto,
+        cantidad: unidPaquete,
+        unidadesPorPaquete: unidPaquete,
+        costoPaquete: costoPaquete,
+        precioUnitario: precioUnit
+      });
+
+      document.getElementById('invProducto').value = '';
+      document.getElementById('invUnidadesPaquete').value = '';
+      document.getElementById('invCostoPaquete').value = '';
+      document.getElementById('invPrecioUnit').value = '';
       guardarTodo();
     }
 
     function cambiarStock(i, delta) {
-      estado.inventario[i].cantidad = Math.max(0, Number(estado.inventario[i].cantidad) + delta);
+      estado.inventario[i].cantidad = Math.max(0, (Number(estado.inventario[i].cantidad) || 0) + delta);
       guardarTodo();
     }
 
-    function borrarInv(i) {
+    function sumarPaquete(i) {
+      var item = estado.inventario[i];
+      var extra = Number(item.unidadesPorPaquete) || 1;
+      item.cantidad = (Number(item.cantidad) || 0) + extra;
+      guardarTodo();
+    }
+
+    function borrarInventario(i) {
+      if (!confirm('¿Eliminar este producto del inventario?')) return;
       estado.inventario.splice(i, 1);
       guardarTodo();
     }
 
     function agregarCompra() {
-      var producto = document.getElementById("compraProducto").value.trim();
-      var fh = document.getElementById("compraFechaHora").value;
-      if (!producto) {
-        alert("Escribe qué debes comprar");
-        return;
-      }
-      var etiqueta = "Sin alarma";
+      var producto = document.getElementById('compraProducto').value.trim();
+      var fh = document.getElementById('compraFechaHora').value;
+      if (!producto) return alert('Escribe qué debes comprar');
+      var etiqueta = 'Sin alarma';
       var unix = null;
       if (fh) {
         var d = new Date(fh);
-        etiqueta = d.toLocaleString("es-EC", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        etiqueta = d.toLocaleString('es-EC', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         if (d.getTime() > Date.now() + 15000) {
           unix = Math.floor(d.getTime() / 1000);
+        } else {
+          return alert('Elige una fecha y hora futura (al menos 1 minuto adelante).');
         }
       }
       estado.compras.push({ producto: producto, dia: etiqueta });
-      document.getElementById("compraProducto").value = "";
-      document.getElementById("compraFechaHora").value = "";
-      guardarTodo();
-      enviarPush("RECORDATORIO DE COMPRA", "Comprar: " + producto + "\nProgramado: " + etiqueta, unix).then(function(res) {
-        if (res.ok) {
-          alert("Agendado y confirmado por ntfy (" + etiqueta + ").");
-        } else {
-          alert("Guardado en lista. Aviso del servidor ntfy: " + (res.error || "Error de programación"));
-        }
+      document.getElementById('compraProducto').value = '';
+      document.getElementById('compraFechaHora').value = '';
+      guardarTodo().then(function() {
+        return enviarPush('RECORDATORIO DE COMPRA', 'Comprar: ' + producto + '\nProgramado: ' + etiqueta, unix);
+      }).then(function(ok) {
+        alert(ok ? ('Agendado y confirmado por ntfy (' + etiqueta + ').') : 'Guardado en lista, pero ntfy no confirmó la alarma (revisa tu conexión o que no supere 3 días).');
       });
     }
 
@@ -434,127 +484,151 @@
       guardarTodo();
     }
 
-    function enviarListaCompras() {
-      if (!estado.compras.length) {
-        alert("No hay compras pendientes.");
-        return;
-      }
-      var lista = estado.compras.map(function(c) { return "- " + c.producto + " (" + c.dia + ")"; }).join("\n");
-      enviarPush("LISTA DE COMPRAS - CASA DEL HINCHA", lista, null).then(function() {
-        alert("Lista enviada a ambos celulares.");
+    function enviarListaComprasAhora() {
+      if (!estado.compras.length) return alert('No hay compras pendientes.');
+      var lista = estado.compras.map(function(c) { return '- ' + c.producto + ' (' + c.dia + ')'; }).join('\n');
+      enviarPush('LISTA DE COMPRAS - CASA DEL HINCHA', lista, null).then(function() { alert('Lista enviada.'); });
+    }
+
+    // --- 7. FIADOS (CON ABONOS Y WHATSAPP) ---
+    function agregarFiado() {
+      var cliente = document.getElementById('fiadoCliente').value.trim();
+      var detalle = document.getElementById('fiadoDetalle').value.trim();
+      var monto = parseFloat(document.getElementById('fiadoMonto').value);
+      if (!cliente || !monto) return alert('Escribe el nombre y el monto');
+      estado.fiados.push({ fecha: new Date().toLocaleDateString('es-EC'), cliente: cliente, detalle: detalle, monto: monto });
+      document.getElementById('fiadoCliente').value = '';
+      document.getElementById('fiadoDetalle').value = '';
+      document.getElementById('fiadoMonto').value = '';
+      guardarTodo().then(function() {
+        var tot = calcularTotales();
+        return enviarPush('NUEVO FIADO REGISTRADO', 'Cliente: ' + cliente + '\nDetalle: ' + (detalle || 'Varios') + '\nMonto: $' + monto.toFixed(2) + '\nTotal por cobrar: $' + tot.fi.toFixed(2), null);
+      }).then(function() {
+        alert('Fiado guardado y notificado.');
       });
     }
 
-    function agregarFiado() {
-      var cliente = document.getElementById("fiadoCliente").value.trim();
-      var detalle = document.getElementById("fiadoDetalle").value.trim();
-      var monto = parseFloat(document.getElementById("fiadoMonto").value);
-      if (!cliente || !monto) {
-        alert("Escribe el nombre y el monto");
-        return;
-      }
-      estado.fiados.push({
-        fecha: new Date().toLocaleDateString("es-EC"),
-        cliente: cliente,
-        detalle: detalle,
-        monto: monto
+    function abonarFiado(i) {
+      var f = estado.fiados[i];
+      var deuda = Number(f.monto);
+      var entrada = prompt('Deuda actual de ' + f.cliente + ': $' + deuda.toFixed(2) + '\n¿Cuánto desea abonar hoy ($)?');
+      if (entrada === null) return;
+      var abono = parseFloat(entrada);
+      if (!abono || abono <= 0) return alert('Ingresa un monto de abono válido.');
+      if (abono >= deuda) return cobrarFiado(i);
+
+      var d = new Date();
+      var hora = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+      estado.movimientos.unshift({
+        hora: hora,
+        tipo: 'ingreso',
+        concepto: 'Abono fiado: ' + f.cliente,
+        monto: abono,
+        metodo: 'efectivo'
       });
-      document.getElementById("fiadoCliente").value = "";
-      document.getElementById("fiadoDetalle").value = "";
-      document.getElementById("fiadoMonto").value = "";
-      guardarTodo();
-      var totalFiados = estado.fiados.reduce(function(a, b) { return a + Number(b.monto); }, 0);
-      var msg = "Cliente: " + cliente + "\nDetalle: " + (detalle || "Varios") + "\nMonto: $" + monto.toFixed(2) + "\nTotal por cobrar: $" + totalFiados.toFixed(2);
-      enviarPush("NUEVO FIADO REGISTRADO", msg, null).then(function() {
-        alert("Fiado guardado y notificado.");
+
+      var saldoRestante = deuda - abono;
+      estado.fiados[i].monto = saldoRestante;
+
+      guardarTodo().then(function() {
+        return enviarPush('ABONO DE FIADO', f.cliente + ' abonó $' + abono.toFixed(2) + '.\nSaldo pendiente: $' + saldoRestante.toFixed(2), null);
+      }).then(function() {
+        alert('Abono de $' + abono.toFixed(2) + ' registrado. Saldo pendiente: $' + saldoRestante.toFixed(2));
       });
     }
 
     function cobrarFiado(i) {
       var f = estado.fiados[i];
-      if (!confirm("¿Confirmas que " + f.cliente + " pagó $" + Number(f.monto).toFixed(2) + "?")) return;
-      estado.movimientos.unshift({
-        hora: new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" }),
-        tipo: "ingreso",
-        concepto: "Pago fiado: " + f.cliente,
-        monto: Number(f.monto),
-        metodo: "efectivo"
-      });
+      if (!confirm('¿Confirmas que ' + f.cliente + ' pagó el total de $' + Number(f.monto).toFixed(2) + '?')) return;
+      var d = new Date();
+      var hora = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+      estado.movimientos.unshift({ hora: hora, tipo: 'ingreso', concepto: 'Pago fiado: ' + f.cliente, monto: Number(f.monto), metodo: 'efectivo' });
       estado.fiados.splice(i, 1);
-      guardarTodo();
-      enviarPush("FIADO COBRADO", f.cliente + " pagó $" + Number(f.monto).toFixed(2) + ".", null);
+      guardarTodo().then(function() {
+        return enviarPush('FIADO COBRADO', f.cliente + ' pagó $' + Number(f.monto).toFixed(2) + '.', null);
+      });
+    }
+
+    function cobrarPorWhatsApp(i) {
+      var f = estado.fiados[i];
+      var msg = 'Hola ' + f.cliente + ', te saludamos de *La Casa del Hincha* ⚽. Te recordamos tu saldo pendiente de *$' + Number(f.monto).toFixed(2) + '* (' + (f.detalle || 'consumo en el kiosko') + '). ¡Gracias por tu apoyo!';
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    // --- 8. AJUSTES, PRECIOS E HISTORIAL ---
+    function guardarPreciosRapidos() {
+      for (var i = 0; i < estado.productosRapidos.length; i++) {
+        var nom = document.getElementById('edit-nom-' + i).value.trim();
+        var pre = parseFloat(document.getElementById('edit-pre-' + i).value);
+        if (nom) estado.productosRapidos[i].nombre = nom;
+        if (!isNaN(pre) && pre >= 0) estado.productosRapidos[i].precio = pre;
+      }
+      guardarTodo().then(function() { alert('Precios de botones rápidos actualizados.'); });
     }
 
     function guardarCanal() {
-      estado.canalNtfy = document.getElementById("canalNtfy").value.trim();
-      guardarTodo();
-      alert("Canal guardado.");
+      estado.canalNtfy = document.getElementById('canalNtfy').value.trim();
+      guardarTodo().then(function() { alert('Canal guardado.'); });
     }
 
     function probarPush() {
-      enviarPush("PRUEBA LA CASA DEL HINCHA", "Notificaciones push funcionando correctamente.", null).then(function(res) {
-        alert(res.ok ? "Notificación enviada." : "Error: " + res.error);
-      });
+      enviarPush('PRUEBA LA CASA DEL HINCHA', 'Notificaciones push funcionando correctamente.', null)
+        .then(function(ok) { alert(ok ? 'Notificación enviada.' : 'Error de red o canal.'); });
     }
 
     function archivarJornada() {
-      if (!confirm("¿Guardar esta jornada en el Historial y reiniciar caja en $0.00?")) return;
-      var t = calcularTotales();
+      if (!confirm('¿Guardar esta jornada en el Historial y reiniciar caja en $0.00?')) return;
+      var tot = calcularTotales();
       estado.historial.unshift({
-        fecha: new Date().toLocaleDateString("es-EC", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+        fecha: new Date().toLocaleDateString('es-EC', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
         cajaInicial: estado.cajaInicial,
         bancoInicial: estado.bancoInicial,
-        ventas: t.ventas,
-        gastos: t.gastos,
-        efectivoFinal: t.ef,
-        bancoFinal: t.ba,
+        ventas: tot.ventas,
+        gastos: tot.gastos,
+        efectivoFinal: tot.ef,
+        bancoFinal: tot.ba,
         movimientos: estado.movimientos.slice()
       });
       estado.cajaInicial = 0;
       estado.bancoInicial = 0;
       estado.movimientos = [];
-      guardarTodo();
-      alert("Jornada archivada en Historial.");
+      guardarTodo().then(function() { alert('Jornada archivada en Historial.'); });
     }
 
     function exportarCSV() {
-      var csv = "REPORTE - LA CASA DEL HINCHA\n";
-      csv += "Fecha," + new Date().toLocaleDateString("es-EC") + "\nCaja Inicial,$" + estado.cajaInicial.toFixed(2) + "\nBanco Inicial,$" + estado.bancoInicial.toFixed(2) + "\n\n";
-      csv += "MOVIMIENTOS ACTUALES\nHora,Tipo,Concepto,Metodo,Monto\n";
-      estado.movimientos.forEach(function(m) {
-        csv += m.hora + "," + m.tipo + ",\"" + m.concepto + "\"," + m.metodo + ",$" + Number(m.monto).toFixed(2) + "\n";
-      });
-      csv += "\nFIADOS PENDIENTES\nFecha,Cliente,Detalle,Monto\n";
-      estado.fiados.forEach(function(f) {
-        csv += f.fecha + ",\"" + f.cliente + "\",\"" + (f.detalle || "") + "\",$" + Number(f.monto).toFixed(2) + "\n";
-      });
-      csv += "\nINVENTARIO\nProducto,Stock\n";
+      var csv = 'REPORTE - LA CASA DEL HINCHA\n';
+      csv += 'Fecha,' + new Date().toLocaleDateString('es-EC') + '\nCaja Inicial,$' + estado.cajaInicial.toFixed(2) + '\nBanco Inicial,$' + estado.bancoInicial.toFixed(2) + '\n\n';
+      csv += 'MOVIMIENTOS ACTUALES\nHora,Tipo,Concepto,Metodo,Monto\n';
+      estado.movimientos.forEach(function(m) { csv += m.hora + ',' + m.tipo + ',"' + m.concepto + '",' + m.metodo + ',$' + Number(m.monto).toFixed(2) + '\n'; });
+      csv += '\nFIADOS PENDIENTES\nFecha,Cliente,Detalle,Monto\n';
+      estado.fiados.forEach(function(f) { csv += f.fecha + ',"' + f.cliente + '","' + (f.detalle || '') + '",$' + Number(f.monto).toFixed(2) + '\n'; });
+      csv += '\nINVENTARIO VALORIZADO\nProducto,Stock Actual,Unid x Paquete,Costo Paquete,Precio Venta Unit,Valor Stock Venta\n';
       estado.inventario.forEach(function(i) {
-        csv += "\"" + i.producto + "\"," + i.cantidad + "\n";
+        var pUnit = Number(i.precioUnitario) || 0;
+        var valStock = (Number(i.cantidad) || 0) * pUnit;
+        csv += '"' + i.producto + '",' + i.cantidad + ',' + (i.unidadesPorPaquete || 1) + ',$' + (Number(i.costoPaquete) || 0).toFixed(2) + ',$' + pUnit.toFixed(2) + ',$' + valStock.toFixed(2) + '\n';
       });
-      csv += "\nHISTORIAL DE JORNADAS\nFecha,Ventas,Gastos,Efectivo Final,Banco Final\n";
-      estado.historial.forEach(function(h) {
-        csv += "\"" + h.fecha + "\",$" + Number(h.ventas).toFixed(2) + ",$" + Number(h.gastos).toFixed(2) + ",$" + Number(h.efectivoFinal).toFixed(2) + ",$" + Number(h.bancoFinal).toFixed(2) + "\n";
-      });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "LaCasaDelHincha_" + new Date().toISOString().slice(0, 10) + ".csv";
+      csv += '\nHISTORIAL DE JORNADAS\nFecha,Ventas,Gastos,Efectivo Final,Banco Final\n';
+      estado.historial.forEach(function(h) { csv += '"' + h.fecha + '",$' + Number(h.ventas).toFixed(2) + ',$' + Number(h.gastos).toFixed(2) + ',$' + Number(h.efectivoFinal).toFixed(2) + ',$' + Number(h.bancoFinal).toFixed(2) + '\n'; });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'LaCasaDelHincha_' + new Date().toISOString().slice(0, 10) + '.csv';
       a.click();
     }
 
+    // --- 9. CÁLCULOS Y RENDER ---
     function calcularTotales() {
       var ef = Number(estado.cajaInicial) || 0;
       var ba = Number(estado.bancoInicial) || 0;
-      var ventas = 0;
-      var gastos = 0;
+      var ventas = 0, gastos = 0;
       estado.movimientos.forEach(function(m) {
         var val = Number(m.monto) || 0;
-        if (m.tipo === "ingreso") {
+        if (m.tipo === 'ingreso') {
           ventas += val;
-          if (m.metodo === "efectivo") ef += val; else ba += val;
+          if (m.metodo === 'efectivo') ef += val; else ba += val;
         } else {
           gastos += val;
-          if (m.metodo === "efectivo") ef -= val; else ba -= val;
+          if (m.metodo === 'efectivo') ef -= val; else ba -= val;
         }
       });
       var fi = estado.fiados.reduce(function(a, b) { return a + (Number(b.monto) || 0); }, 0);
@@ -562,57 +636,111 @@
     }
 
     function renderizar() {
-      document.getElementById("fechaHeader").innerText = new Date().toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "short" });
-      document.getElementById("inCaja").value = estado.cajaInicial || "";
-      document.getElementById("inBanco").value = estado.bancoInicial || "";
-      document.getElementById("canalNtfy").value = estado.canalNtfy || "";
+      document.getElementById('fechaHeader').innerText = new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'short' });
+      document.getElementById('inCaja').value = estado.cajaInicial || '';
+      document.getElementById('inBanco').value = estado.bancoInicial || '';
+      document.getElementById('canalNtfy').value = estado.canalNtfy || '';
 
-      var t = calcularTotales();
-      document.getElementById("resumenEfectivo").innerText = "$" + t.ef.toFixed(2);
-      document.getElementById("resumenBanco").innerText = "$" + t.ba.toFixed(2);
-      document.getElementById("resumenFiados").innerText = "$" + t.fi.toFixed(2);
+      var tot = calcularTotales();
+      document.getElementById('resumenEfectivo').innerText = '$' + tot.ef.toFixed(2);
+      document.getElementById('resumenBanco').innerText = '$' + tot.ba.toFixed(2);
+      document.getElementById('resumenFiados').innerText = '$' + tot.fi.toFixed(2);
 
-      document.getElementById("listaMovimientos").innerHTML = estado.movimientos.map(function(m) {
+      // Botones rápidos
+      document.getElementById('contenedor-botones-rapidos').innerHTML = estado.productosRapidos.map(function(p, i) {
+        return '<button type="button" onclick="seleccionarRapido(' + i + ')" class="bg-amber-100 active:bg-amber-300 text-amber-950 font-bold px-2.5 py-2 rounded-xl flex justify-between items-center border border-amber-300">' +
+          '<span>' + p.icono + ' ' + p.nombre + '</span>' +
+          '<span class="bg-amber-500 text-slate-900 px-1.5 py-0.5 rounded text-[11px]">$' + Number(p.precio).toFixed(2) + '</span>' +
+        '</button>';
+      }).join('');
+
+      // Editor precios en ajustes
+      document.getElementById('form-precios-rapidos').innerHTML = estado.productosRapidos.map(function(p, i) {
+        return '<div class="flex items-center gap-2">' +
+          '<span class="text-lg">' + p.icono + '</span>' +
+          '<input type="text" id="edit-nom-' + i + '" value="' + p.nombre + '" class="w-2/3 border rounded-xl p-2 text-xs font-bold">' +
+          '<input type="number" id="edit-pre-' + i + '" step="0.01" value="' + Number(p.precio).toFixed(2) + '" class="w-1/3 border rounded-xl p-2 text-xs font-bold text-right">' +
+        '</div>';
+      }).join('');
+
+      // Movimientos
+      document.getElementById('listaMovimientos').innerHTML = estado.movimientos.map(function(m) {
         return '<li class="py-2 flex justify-between items-center">' +
           '<div><span class="font-bold">' + m.concepto + '</span><span class="text-slate-400 block">' + m.hora + ' • ' + m.metodo + '</span></div>' +
-          '<span class="font-bold ' + (m.tipo === "ingreso" ? "text-emerald-600" : "text-red-600") + '">' + (m.tipo === "ingreso" ? "+" : "-") + '$' + Number(m.monto).toFixed(2) + '</span>' +
-          '</li>';
-      }).join("");
+          '<span class="font-bold ' + (m.tipo === 'ingreso' ? 'text-emerald-600' : 'text-red-600') + '">' + (m.tipo === 'ingreso' ? '+' : '-') + '$' + Number(m.monto).toFixed(2) + '</span>' +
+        '</li>';
+      }).join('');
 
-      document.getElementById("listaInventario").innerHTML = estado.inventario.length ? estado.inventario.map(function(item, i) {
-        return '<li class="py-2 flex justify-between items-center">' +
-          '<span><b>' + item.producto + '</b> ' + (item.cantidad <= 3 ? '<span class="text-[10px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded">Bajo</span>' : '') + '</span>' +
-          '<div class="flex items-center gap-2">' +
-          '<button type="button" onclick="cambiarStock(' + i + ', -1)" class="w-7 h-7 bg-slate-200 rounded font-bold">-</button>' +
-          '<span class="font-bold w-6 text-center">' + item.cantidad + '</span>' +
-          '<button type="button" onclick="cambiarStock(' + i + ', 1)" class="w-7 h-7 bg-[#0B2545] text-white rounded font-bold">+</button>' +
-          '<button type="button" onclick="borrarInv(' + i + ')" class="text-slate-400 text-xs ml-1">✕</button>' +
-          '</div></li>';
-      }).join("") : '<p class="text-xs text-slate-400 py-2">Sin stock registrado.</p>';
+      // Inventario con cálculo de paquete y precio unitario
+      var valorTotalInventario = 0;
+      document.getElementById('listaInventario').innerHTML = estado.inventario.length ? estado.inventario.map(function(item, i) {
+        var cant = Number(item.cantidad) || 0;
+        var unidPaq = Number(item.unidadesPorPaquete) || 1;
+        var costoPaq = Number(item.costoPaquete) || 0;
+        var pUnit = Number(item.precioUnitario) || 0;
+        var costoUnit = unidPaq > 0 ? (costoPaq / unidPaq) : 0;
+        var gananciaPaq = (unidPaq * pUnit) - costoPaq;
+        var valorActualStock = cant * pUnit;
+        valorTotalInventario += valorActualStock;
 
-      document.getElementById("listaCompras").innerHTML = estado.compras.length ? estado.compras.map(function(c, i) {
+        var infoEconomica = (pUnit > 0 || costoPaq > 0)
+          ? '<p class="text-[11px] text-slate-500 mt-0.5">Venta: <b class="text-emerald-700">$' + pUnit.toFixed(2) + ' c/u</b> | Costo: $' + costoUnit.toFixed(3) + ' | Ganancia paq: <b class="text-blue-700">+$' + gananciaPaq.toFixed(2) + '</b></p>'
+          : '';
+
+        return '<li class="py-3 space-y-2">' +
+          '<div class="flex justify-between items-start">' +
+            '<div>' +
+              '<span class="font-bold text-slate-800">' + item.producto + '</span> ' +
+              (cant <= 5 ? '<span class="text-[10px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded">Bajo</span>' : '') +
+              infoEconomica +
+            '</div>' +
+            '<button type="button" onclick="borrarInventario(' + i + ')" class="text-slate-400 hover:text-red-600 text-xs px-1">✕</button>' +
+          '</div>' +
+          '<div class="flex justify-between items-center bg-slate-50 p-2 rounded-xl border">' +
+            '<div class="flex items-center gap-2">' +
+              '<button type="button" onclick="cambiarStock(' + i + ', -1)" class="w-8 h-8 bg-slate-200 rounded-lg font-bold text-base">-</button>' +
+              '<span class="font-bold w-10 text-center text-base">' + cant + '</span>' +
+              '<button type="button" onclick="cambiarStock(' + i + ', 1)" class="w-8 h-8 bg-[#0B2545] text-white rounded-lg font-bold text-base">+</button>' +
+            '</div>' +
+            (unidPaq > 1 ? '<button type="button" onclick="sumarPaquete(' + i + ')" class="bg-blue-100 text-[#0B2545] text-[11px] font-bold px-2.5 py-1.5 rounded-lg">+1 Paquete (' + unidPaq + ')</button>' : '') +
+          '</div>' +
+        '</li>';
+      }).join('') : '<p class="text-xs text-slate-400 py-2">Sin stock registrado.</p>';
+      document.getElementById('totalValorStock').innerText = 'Valor: $' + valorTotalInventario.toFixed(2);
+
+      // Compras
+      document.getElementById('listaCompras').innerHTML = estado.compras.length ? estado.compras.map(function(c, i) {
         return '<li class="py-2 flex justify-between items-center">' +
           '<div><p class="font-bold">' + c.producto + '</p><span class="text-[11px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded">⏰ ' + c.dia + '</span></div>' +
           '<button type="button" onclick="completarCompra(' + i + ')" class="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold">✓ Comprado</button>' +
-          '</li>';
-      }).join("") : '<p class="text-xs text-slate-400 py-2">Sin recordatorios pendientes.</p>';
+        '</li>';
+      }).join('') : '<p class="text-xs text-slate-400 py-2">Sin recordatorios pendientes.</p>';
 
-      document.getElementById("listaFiados").innerHTML = estado.fiados.length ? estado.fiados.map(function(f, i) {
-        return '<li class="py-2.5 flex justify-between items-center">' +
-          '<div><p class="font-bold">' + f.cliente + ' <span class="text-amber-600">$' + Number(f.monto).toFixed(2) + '</span></p>' +
-          '<p class="text-xs text-slate-400">' + (f.detalle || "Sin detalle") + ' • ' + f.fecha + '</p></div>' +
-          '<button type="button" onclick="cobrarFiado(' + i + ')" class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg text-xs font-bold">✓ Cobrar</button>' +
-          '</li>';
-      }).join("") : '<p class="text-xs text-slate-400 py-2">Sin cuentas por cobrar.</p>';
+      // Fiados
+      document.getElementById('listaFiados').innerHTML = estado.fiados.length ? estado.fiados.map(function(f, i) {
+        return '<li class="py-3 space-y-2">' +
+          '<div class="flex justify-between items-start">' +
+            '<div><p class="font-bold text-base">' + f.cliente + ' <span class="text-amber-600">$' + Number(f.monto).toFixed(2) + '</span></p>' +
+            '<p class="text-xs text-slate-400">' + (f.detalle || 'Sin detalle') + ' • ' + f.fecha + '</p></div>' +
+          '</div>' +
+          '<div class="flex gap-1.5">' +
+            '<button type="button" onclick="abonarFiado(' + i + ')" class="flex-1 bg-amber-100 text-amber-900 py-1.5 rounded-lg text-xs font-bold">💵 Abonar</button>' +
+            '<button type="button" onclick="cobrarFiado(' + i + ')" class="flex-1 bg-emerald-100 text-emerald-800 py-1.5 rounded-lg text-xs font-bold">✓ Saldar</button>' +
+            '<button type="button" onclick="cobrarPorWhatsApp(' + i + ')" class="flex-1 bg-green-600 text-white py-1.5 rounded-lg text-xs font-bold">📲 WhatsApp</button>' +
+          '</div>' +
+        '</li>';
+      }).join('') : '<p class="text-xs text-slate-400 py-2">Sin cuentas por cobrar.</p>';
 
-      document.getElementById("listaHistorial").innerHTML = estado.historial.length ? estado.historial.map(function(h) {
+      // Historial
+      document.getElementById('listaHistorial').innerHTML = estado.historial.length ? estado.historial.map(function(h) {
         return '<div class="border rounded-xl p-3 bg-slate-50 text-xs">' +
           '<div class="flex justify-between font-bold text-[#0B2545] border-b pb-1 mb-1">' +
-          '<span>📅 ' + h.fecha + '</span><span>Total: $' + (Number(h.efectivoFinal) + Number(h.bancoFinal)).toFixed(2) + '</span></div>' +
+            '<span>📅 ' + h.fecha + '</span><span>Total: $' + (Number(h.efectivoFinal) + Number(h.bancoFinal)).toFixed(2) + '</span>' +
+          '</div>' +
           '<p class="text-emerald-700">Ventas: +$' + Number(h.ventas).toFixed(2) + ' | Gastos: -$' + Number(h.gastos).toFixed(2) + '</p>' +
           '<p class="text-slate-500">Efectivo: $' + Number(h.efectivoFinal).toFixed(2) + ' | Banco: $' + Number(h.bancoFinal).toFixed(2) + '</p>' +
-          '</div>';
-      }).join("") : '<p class="text-xs text-slate-400 py-2">Aún no hay jornadas archivadas.</p>';
+        '</div>';
+      }).join('') : '<p class="text-xs text-slate-400 py-2">Aún no hay jornadas archivadas.</p>';
     }
 
     renderizar();
