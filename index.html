@@ -269,9 +269,13 @@
         </div>
         <div class="grid-2">
           <input type="text" id="fiadoDetalle" placeholder="Consumo (Ej: 2 bielas)">
-          <input type="number" id="fiadoMonto" step="0.01" placeholder="$ Monto" class="big-num">
+          <input type="number" id="fiadoMonto" step="0.01" min="0.01" placeholder="$ Monto" class="big-num">
         </div>
-        <button type="button" id="btn-add-fiado" class="btn btn-amber">+ Anotar Cuenta Pendiente y Notificar</button>
+        <input type="hidden" id="fiadoEditIndex" value="-1">
+        <div class="grid-2" style="grid-template-columns: 1fr 1fr;">
+          <button type="button" id="btn-add-fiado" class="btn btn-amber">+ Anotar Cuenta Pendiente y Notificar</button>
+          <button type="button" id="btn-cancel-fiado" class="btn btn-gray hidden">Cancelar Edición</button>
+        </div>
       </section>
 
       <section class="card">
@@ -559,26 +563,66 @@
       alert("Lista enviada a ambos celulares.");
     });
 
-    // 8. FIADOS (ABONOS + WHATSAPP CON BALON Y ARCO)
+    // 8. FIADOS (EDICIÓN, ELIMINACIÓN Y PAGOS EN EFECTIVO/TRANSFERENCIA)
+    function limpiarFormularioFiado() {
+      document.getElementById("fiadoCliente").value = "";
+      document.getElementById("fiadoDetalle").value = "";
+      document.getElementById("fiadoMonto").value = "";
+      document.getElementById("fiadoEditIndex").value = "-1";
+      document.getElementById("btn-add-fiado").textContent = "+ Anotar Cuenta Pendiente y Notificar";
+      document.getElementById("btn-cancel-fiado").classList.add("hidden");
+    }
+
+    document.getElementById("btn-cancel-fiado").addEventListener("click", limpiarFormularioFiado);
+
     document.getElementById("btn-add-fiado").addEventListener("click", function() {
       var cliente = document.getElementById("fiadoCliente").value.trim();
       var detalle = document.getElementById("fiadoDetalle").value.trim();
       var monto = parseFloat(document.getElementById("fiadoMonto").value);
-      if (!cliente || !monto || monto <= 0) return alert("Escribe el nombre y el monto.");
-      estado.fiados.push({
-        fecha: new Date().toLocaleDateString("es-EC"),
-        cliente: cliente,
-        detalle: detalle,
-        monto: monto
-      });
-      document.getElementById("fiadoCliente").value = "";
-      document.getElementById("fiadoDetalle").value = "";
-      document.getElementById("fiadoMonto").value = "";
-      guardarTodo();
-      var totalFiados = estado.fiados.reduce(function(a, b) { return a + Number(b.monto); }, 0);
-      enviarPush("NUEVO FIADO REGISTRADO", "Cliente: " + cliente + "\nDetalle: " + (detalle || "Varios") + "\nMonto: $" + monto.toFixed(2) + "\nTotal por cobrar: $" + totalFiados.toFixed(2));
-      alert("Fiado guardado y notificado.");
+      var editIndex = parseInt(document.getElementById("fiadoEditIndex").value, 10);
+      if (!cliente || !Number.isFinite(monto) || monto <= 0) return alert("Escribe el nombre y un monto válido.");
+
+      if (editIndex >= 0 && estado.fiados[editIndex]) {
+        estado.fiados[editIndex].cliente = cliente;
+        estado.fiados[editIndex].detalle = detalle;
+        estado.fiados[editIndex].monto = monto;
+        guardarTodo();
+        limpiarFormularioFiado();
+        alert("Registro de fiado actualizado.");
+        enviarPush("FIADO ACTUALIZADO", "Cliente: " + cliente + "\nNuevo saldo: $" + monto.toFixed(2));
+      } else {
+        estado.fiados.push({ fecha: new Date().toLocaleDateString("es-EC"), cliente: cliente, detalle: detalle, monto: monto });
+        limpiarFormularioFiado();
+        guardarTodo();
+        var totalFiados = estado.fiados.reduce(function(a, b) { return a + Number(b.monto || 0); }, 0);
+        enviarPush("NUEVO FIADO REGISTRADO", "Cliente: " + cliente + "\nDetalle: " + (detalle || "Varios") + "\nMonto: $" + monto.toFixed(2) + "\nTotal por cobrar: $" + totalFiados.toFixed(2));
+        alert("Fiado guardado y notificado.");
+      }
     });
+
+    function registrarPagoFiado(f, indice, montoPago, metodo) {
+      var saldoAnterior = Number(f.monto) || 0;
+      var pago = Math.min(montoPago, saldoAnterior);
+      var hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+      estado.movimientos.unshift({
+        hora: hora,
+        tipo: "ingreso",
+        concepto: (pago >= saldoAnterior ? "Pago total fiado: " : "Abono fiado: ") + f.cliente,
+        monto: pago,
+        metodo: metodo
+      });
+      if (pago >= saldoAnterior) {
+        estado.fiados.splice(indice, 1);
+        guardarTodo();
+        enviarPush("FIADO SALDADO", f.cliente + " pagó $" + pago.toFixed(2) + " mediante " + (metodo === "banco" ? "transferencia" : "efectivo"));
+        alert("Fiado saldado. Pago registrado en " + (metodo === "banco" ? "Banco" : "Efectivo") + ".");
+      } else {
+        estado.fiados[indice].monto = saldoAnterior - pago;
+        guardarTodo();
+        enviarPush("ABONO DE FIADO", f.cliente + " abonó $" + pago.toFixed(2) + " mediante " + (metodo === "banco" ? "transferencia" : "efectivo") + ". Saldo restante: $" + estado.fiados[indice].monto.toFixed(2));
+        alert("Abono registrado. Saldo pendiente: $" + estado.fiados[indice].monto.toFixed(2));
+      }
+    }
 
     // 9. AJUSTES E HISTORIAL
     document.getElementById("btn-save-precios").addEventListener("click", function() {
@@ -812,54 +856,62 @@
         li.style.alignItems = "stretch";
         li.innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<div><strong>' + f.cliente + '</strong> <span style="color:#D97706;font-weight:800;">$' + Number(f.monto).toFixed(2) + '</span><span style="display:block;font-size:11px;color:#94a3b8;">' + (f.detalle || "Sin detalle") + ' • ' + f.fecha + '</span></div>' +
+            '<div><strong>' + f.cliente + '</strong> <span style="color:#D97706;font-weight:800;">$' + Number(f.monto).toFixed(2) + '</span><span style="display:block;font-size:11px;color:#94a3b8;">' + (f.detalle || "Sin detalle") + ' • ' + (f.fecha || "Sin fecha") + '</span></div>' +
           '</div>' +
-          '<div style="display:flex;gap:6px;margin-top:6px;">' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">' +
             '<button type="button" class="btn-wa btn-sm" style="background:#25D366;color:#fff;border:none;font-weight:800;cursor:pointer;">📲 WhatsApp</button>' +
             '<button type="button" class="btn-abono btn-sm" style="background:#FEF3C7;color:#92400E;border:none;font-weight:800;cursor:pointer;">💵 Abonar</button>' +
             '<button type="button" class="btn-saldar btn-sm" style="background:#D1FAE5;color:#065F46;border:none;font-weight:800;cursor:pointer;">✓ Saldar</button>' +
+            '<button type="button" class="btn-edit-fiado btn-sm" style="background:#E0F2FE;color:#0369A1;border:none;font-weight:800;cursor:pointer;">✏️ Editar</button>' +
+            '<button type="button" class="btn-del-fiado btn-sm" style="background:#FEE2E2;color:#B91C1C;border:none;font-weight:800;cursor:pointer;">🗑️ Eliminar</button>' +
           '</div>';
 
         li.querySelector(".btn-wa").addEventListener("click", function() {
-          var msg = "Hola " + f.cliente + ", te saludamos de *La Casa del Hincha* \u26BD\uD83E\uDD45.\nTe recordamos tu saldo pendiente de *$" + Number(f.monto).toFixed(2) + "* (" + (f.detalle || "consumo en la liga") + "). ¡Gracias por tu apoyo!";
+          var msg = "Hola " + f.cliente + ", te saludamos de *La Casa del Hincha* ⚽🥅.\nTe recordamos tu saldo pendiente de *$" + Number(f.monto).toFixed(2) + "* (" + (f.detalle || "consumo en la liga") + "). ¡Gracias por tu apoyo!";
           window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+        });
+
+        li.querySelector(".btn-edit-fiado").addEventListener("click", function() {
+          document.getElementById("fiadoEditIndex").value = i;
+          document.getElementById("fiadoCliente").value = f.cliente || "";
+          document.getElementById("fiadoDetalle").value = f.detalle || "";
+          document.getElementById("fiadoMonto").value = Number(f.monto) || "";
+          document.getElementById("btn-add-fiado").textContent = "💾 Guardar Cambios del Fiado";
+          document.getElementById("btn-cancel-fiado").classList.remove("hidden");
+          document.getElementById("fiadoCliente").focus();
+          document.getElementById("tab-fiados").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        li.querySelector(".btn-del-fiado").addEventListener("click", function() {
+          if (!confirm("¿Eliminar el fiado de " + f.cliente + " por $" + Number(f.monto).toFixed(2) + "? Esta acción no registra un pago.")) return;
+          estado.fiados.splice(i, 1);
+          if (parseInt(document.getElementById("fiadoEditIndex").value, 10) === i) limpiarFormularioFiado();
+          guardarTodo();
+          alert("Registro de fiado eliminado.");
         });
 
         li.querySelector(".btn-abono").addEventListener("click", function() {
           var ab = parseFloat(prompt("Saldo actual de " + f.cliente + ": $" + Number(f.monto).toFixed(2) + "\n¿Cuánto va a abonar?"));
-          if (!ab || ab <= 0) return;
-          if (ab >= Number(f.monto)) {
-            estado.movimientos.unshift({
-              hora: new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" }),
-              tipo: "ingreso", concepto: "Pago total fiado: " + f.cliente, monto: Number(f.monto), metodo: "efectivo"
-            });
-            estado.fiados.splice(i, 1);
-            guardarTodo();
-            enviarPush("FIADO SALDADO", f.cliente + " pagó el total de $" + Number(f.monto).toFixed(2));
-          } else {
-            estado.fiados[i].monto = Number(f.monto) - ab;
-            estado.movimientos.unshift({
-              hora: new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" }),
-              tipo: "ingreso", concepto: "Abono fiado: " + f.cliente, monto: ab, metodo: "efectivo"
-            });
-            guardarTodo();
-            enviarPush("ABONO DE FIADO", f.cliente + " abonó $" + ab.toFixed(2) + ". Saldo restante: $" + estado.fiados[i].monto.toFixed(2));
-          }
+          if (!Number.isFinite(ab) || ab <= 0) return;
+          var metodo = prompt("Selecciona cómo recibió el pago:\n1 = Efectivo\n2 = Transferencia", "1");
+          if (metodo === null) return;
+          metodo = metodo.trim();
+          if (metodo !== "1" && metodo !== "2") return alert("Opción no válida. No se registró el abono.");
+          registrarPagoFiado(f, i, ab, metodo === "2" ? "banco" : "efectivo");
         });
 
         li.querySelector(".btn-saldar").addEventListener("click", function() {
           if (!confirm("¿Confirmas que " + f.cliente + " pagó $" + Number(f.monto).toFixed(2) + "?")) return;
-          estado.movimientos.unshift({
-            hora: new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" }),
-            tipo: "ingreso", concepto: "Pago fiado: " + f.cliente, monto: Number(f.monto), metodo: "efectivo"
-          });
-          estado.fiados.splice(i, 1);
-          guardarTodo();
-          enviarPush("FIADO SALDADO", f.cliente + " pagó $" + Number(f.monto).toFixed(2));
+          var metodo = prompt("Selecciona cómo recibió el pago:\n1 = Efectivo\n2 = Transferencia", "1");
+          if (metodo === null) return;
+          metodo = metodo.trim();
+          if (metodo !== "1" && metodo !== "2") return alert("Opción no válida. No se registró el pago.");
+          registrarPagoFiado(f, i, Number(f.monto), metodo === "2" ? "banco" : "efectivo");
         });
 
         ulFia.appendChild(li);
       });
+      if (!estado.fiados.length) ulFia.innerHTML = '<li style="color:#94a3b8;">No hay fiados pendientes.</li>';
 
       // Historial
       document.getElementById("listaHistorial").innerHTML = estado.historial.length ? estado.historial.map(function(h) {
