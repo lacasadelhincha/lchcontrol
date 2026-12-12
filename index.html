@@ -92,6 +92,20 @@
     .nav-btn { width: 20%; background: none; border: none; color: #cbd5e1; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 600; cursor: pointer; gap: 2px; }
     .nav-btn.active { color: #FBBF24; font-weight: 800; }
     .nav-btn span.ico { font-size: 18px; }
+
+    .pos-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+    .stat-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px}
+    .stat-box b{display:block;font-size:18px;color:#0B2545;margin-top:3px}
+    .muted{font-size:11px;color:#64748b}
+    .cart-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 0;border-bottom:1px solid #e2e8f0}
+    .cart-actions{display:flex;align-items:center;gap:5px}
+    .cart-actions button{border:0;border-radius:7px;padding:5px 8px;font-weight:800}
+    .tag{display:inline-block;padding:3px 7px;border-radius:7px;background:#e0f2fe;color:#075985;font-size:10px;font-weight:800}
+    .nav-btn{width:12.5%;font-size:9px}
+    nav.bottom-nav{overflow-x:auto;justify-content:flex-start;gap:0}
+    @media(min-width:650px){main{max-width:760px}.stat-grid{grid-template-columns:repeat(4,1fr)}}
+
   </style>
 </head>
 <body>
@@ -173,6 +187,7 @@
             <option value="banco">🏦 Transferencia</option>
           </select>
         </div>
+        <div style="margin:0 0 8px"><label>Categoría del movimiento / gasto</label><select id="movCategoria"><option value="venta-manual">Venta manual</option><option value="compra-stock">Compra de inventario</option><option value="servicios">Servicios</option><option value="transporte">Transporte</option><option value="mantenimiento">Mantenimiento</option><option value="otros">Otros</option></select></div>
         <div class="grid-2">
           <button type="button" id="btn-ingreso" class="btn btn-navy">+ Venta / Gol</button>
           <button type="button" id="btn-gasto" class="btn btn-crimson">- Gasto / Compra</button>
@@ -180,10 +195,18 @@
         <ul id="listaMovimientos" class="item-list" style="max-height: 200px; overflow-y: auto;"></ul>
       </section>
 
+      <section class="card">
+        <div class="card-title"><span>🔁 Gastos frecuentes</span></div>
+        <div class="grid-2"><input id="gastoFijoNombre" placeholder="Ej. Gas / transporte"><input id="gastoFijoMonto" type="number" min="0.01" step="0.01" placeholder="Monto $"></div>
+        <div class="grid-2"><select id="gastoFijoMetodo"><option value="efectivo">Efectivo</option><option value="banco">Transferencia</option></select><button id="btn-gasto-fijo-add" class="btn btn-navy" type="button">Guardar frecuente</button></div>
+        <div id="listaGastosFijos"></div>
+      </section>
       <section class="card navy-dark">
         <div class="card-title"><span>🏁 Pitazo Final (Cierre)</span></div>
         <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 10px;">Envía el resumen de efectivo, banco y fiados a ambos celulares.</p>
-        <button type="button" id="btn-cierre" class="btn btn-amber">📲 Enviar Cierre por Notificación Push</button>
+        <div class="grid-2"><div><label>Efectivo contado al cierre ($)</label><input id="cierreEfectivo" type="number" min="0" step="0.01" placeholder="Conteo real"></div><div><label>Banco verificado ($)</label><input id="cierreBanco" type="number" min="0" step="0.01" placeholder="Saldo real"></div></div>
+        <div id="cierreComparacion" class="muted" style="margin:8px 0"></div>
+        <button type="button" id="btn-cierre" class="btn btn-amber">📲 Calcular y enviar cierre</button>
       </section>
     </div>
 
@@ -199,6 +222,7 @@
           <label>Nombre del Producto</label>
           <input type="text" id="invProducto" placeholder="Ej: Funda Caramelos, Jaba Cerveza">
         </div>
+        <div class="grid-2"><div><label>Categoría</label><select id="invCategoria"><option>Bebidas no alcohólicas</option><option>Bebidas alcohólicas</option><option>Snacks</option><option>Confites</option><option>Comidas rápidas</option><option>Otros</option></select></div><div><label>Código de barras (opcional)</label><input id="invCodigo" placeholder="Escáner o escribir"><button id="btn-scan-barcode" type="button" class="btn btn-gray btn-sm" style="margin-top:5px">📷 Escanear con cámara</button></div></div>
         <div class="grid-3">
           <div>
             <label>Unid. x Paq.</label>
@@ -213,6 +237,7 @@
             <input type="number" id="invPrecioUnit" step="0.01" placeholder="0.10">
           </div>
         </div>
+        <div style="margin-bottom:8px"><label>Alerta cuando el stock sea igual o menor a</label><input id="invStockMin" type="number" min="0" value="5"></div>
         <div id="invStockActualWrap" class="hidden" style="margin-bottom: 8px;">
           <label>Stock Actual en Unidades</label>
           <input type="number" id="invStockActual" placeholder="100">
@@ -282,6 +307,52 @@
         <div class="card-title"><span>Deudas por Cobrar en la Liga</span></div>
         <ul id="listaFiados" class="item-list"></ul>
       </section>
+      <section class="card"><div class="card-title"><span>📜 Historial de abonos y pagos</span></div><div id="listaPagosFiado"></div></section>
+    </div>
+
+    <!-- PESTAÑA POS -->
+    <div id="tab-ventas" class="hidden">
+      <section class="card amber">
+        <div class="card-title"><span>🛒 Punto de Venta</span><span class="tag">POS</span></div>
+        <div class="grid-2">
+          <div><label>Buscar producto / código</label><input id="posBuscar" list="posProductos" placeholder="Nombre o código de barras"></div>
+          <div><label>Cantidad</label><input id="posCantidad" type="number" min="1" step="1" value="1"></div>
+        </div>
+        <datalist id="posProductos"></datalist>
+        <button id="btn-pos-add" class="btn btn-navy" type="button">+ Añadir al carrito</button>
+        <div id="posCatalogo" class="quick-row" style="margin-top:10px"></div>
+      </section>
+      <section class="card">
+        <div class="card-title"><span>🧾 Carrito</span><button id="btn-pos-vaciar" class="btn btn-gray btn-sm" type="button">Vaciar</button></div>
+        <div id="posCarrito"><p class="muted">Aún no hay productos.</p></div>
+        <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:900;color:#0B2545;padding:12px 0"><span>TOTAL</span><span id="posTotal">$0.00</span></div>
+        <label>Cliente (opcional)</label><select id="posCliente"><option value="">Venta mostrador</option></select>
+        <div class="grid-2" style="margin-top:9px"><div><label>Forma de pago</label><select id="posMetodo"><option value="efectivo">💵 Efectivo</option><option value="banco">🏦 Transferencia</option><option value="fiado">📋 Fiado</option></select></div><div><label>Recibido (efectivo)</label><input id="posRecibido" type="number" min="0" step="0.01" placeholder="Opcional"></div></div>
+        <div id="posCambio" class="muted" style="margin:6px 0"></div>
+        <button id="btn-pos-cobrar" class="btn btn-green" type="button">✓ Registrar venta</button>
+      </section>
+      <section class="card"><div class="card-title"><span>Ventas recientes</span></div><div id="posVentasRecientes"></div></section>
+    </div>
+
+    <!-- CLIENTES -->
+    <div id="tab-clientes" class="hidden">
+      <section class="card amber"><div class="card-title"><span>👥 Clientes</span></div>
+        <input type="hidden" id="cliEditId"><div class="grid-2"><input id="cliNombre" placeholder="Nombre del cliente"><input id="cliTelefono" type="tel" placeholder="Teléfono / WhatsApp"></div>
+        <input id="cliNota" placeholder="Nota (opcional)" style="margin-bottom:8px">
+        <div class="grid-2"><button id="btn-cli-save" class="btn btn-amber" type="button">Guardar cliente</button><button id="btn-cli-cancel" class="btn btn-gray" type="button">Cancelar</button></div>
+      </section>
+      <section class="card"><div class="card-title"><span>Directorio y saldos</span></div><input id="cliBuscar" placeholder="Buscar cliente"><div id="listaClientes"></div></section>
+    </div>
+
+    <!-- REPORTES -->
+    <div id="tab-reportes" class="hidden">
+      <section class="card amber"><div class="card-title"><span>📊 Resumen del negocio</span></div>
+        <div class="stat-grid"><div class="stat-box"><span class="muted">Ventas registradas</span><b id="repVentas">$0.00</b></div><div class="stat-box"><span class="muted">Costo vendido</span><b id="repCosto">$0.00</b></div><div class="stat-box"><span class="muted">Ganancia bruta estimada</span><b id="repGanancia">$0.00</b></div><div class="stat-box"><span class="muted">Gastos</span><b id="repGastos">$0.00</b></div></div>
+        <div class="grid-2"><div><label>Desde</label><input id="repDesde" type="date"></div><div><label>Hasta</label><input id="repHasta" type="date"></div></div>
+        <button id="btn-reporte" class="btn btn-navy" type="button">Actualizar reporte</button>
+        <div id="repDetalle" style="margin-top:12px"></div>
+      </section>
+      <section class="card crimson"><div class="card-title"><span>⚠️ Alertas de inventario</span></div><div id="repStockBajo"></div></section>
     </div>
 
     <!-- PESTAÑA 4: HISTORIAL -->
@@ -293,6 +364,7 @@
         </div>
         <div id="listaHistorial"></div>
       </section>
+      <section class="card"><div class="card-title"><span>🧭 Registro de actividad</span></div><div id="listaAuditoria"></div></section>
     </div>
 
     <!-- PESTAÑA 5: AJUSTES -->
@@ -324,6 +396,9 @@
 
   <!-- NAVEGACIÓN INFERIOR -->
   <nav class="bottom-nav">
+    <button type="button" data-tab="ventas" class="nav-btn"><span class="ico">🛒</span>POS</button>
+    <button type="button" data-tab="clientes" class="nav-btn"><span class="ico">👥</span>Clientes</button>
+    <button type="button" data-tab="reportes" class="nav-btn"><span class="ico">📊</span>Reportes</button>
     <button type="button" data-tab="caja" class="nav-btn active"><span class="ico">⚽</span>Jornada</button>
     <button type="button" data-tab="inventario" class="nav-btn"><span class="ico">📦</span>Stock</button>
     <button type="button" data-tab="fiados" class="nav-btn"><span class="ico">🟨</span>Fiados</button>
@@ -343,6 +418,11 @@
       compras: [],
       fiados: [],
       historial: [],
+      ventas: [],
+      clientes: [],
+      historialPagos: [],
+      auditoria: [],
+      gastosFijos: [],
       canalNtfy: "lchkioskouio2026",
       rapidos: [
         { emoji: "🍗", nombre: "Papipollo", precio: 2.50 },
@@ -396,6 +476,11 @@
             estado.compras = Array.isArray(d.compras) ? d.compras : [];
             estado.fiados = Array.isArray(d.fiados) ? d.fiados : [];
             estado.historial = Array.isArray(d.historial) ? d.historial : [];
+            estado.ventas = Array.isArray(d.ventas) ? d.ventas : (estado.ventas || []);
+            estado.clientes = Array.isArray(d.clientes) ? d.clientes : (estado.clientes || []);
+            estado.historialPagos = Array.isArray(d.historialPagos) ? d.historialPagos : (estado.historialPagos || []);
+            estado.auditoria = Array.isArray(d.auditoria) ? d.auditoria : (estado.auditoria || []);
+            estado.gastosFijos = Array.isArray(d.gastosFijos) ? d.gastosFijos : (estado.gastosFijos || []);
             if (d.canalNtfy) estado.canalNtfy = d.canalNtfy;
             if (Array.isArray(d.rapidos) && d.rapidos.length) estado.rapidos = d.rapidos;
             localStorage.setItem("casaHinchaData", JSON.stringify(estado));
@@ -415,10 +500,7 @@
       }).catch(function(err) { console.log("Error guardando:", err); });
     }
 
-    document.getElementById("btn-sync").addEventListener("click", function() {
-      cargarFirebase();
-      alert("Datos sincronizados con Firebase.");
-    });
+    // La sincronización se conecta al controlador offline-first definido al final del archivo.
 
     // 3. NOTIFICACIONES NTFY
     function enviarPush(titulo, mensaje, unixTimestamp) {
@@ -437,7 +519,7 @@
     navBtns.forEach(function(btn) {
       btn.addEventListener("click", function() {
         var tab = btn.getAttribute("data-tab");
-        ["caja", "inventario", "fiados", "historial", "config"].forEach(function(t) {
+        ["ventas", "clientes", "reportes", "caja", "inventario", "fiados", "historial", "config"].forEach(function(t) {
           document.getElementById("tab-" + t).classList.add("hidden");
         });
         navBtns.forEach(function(b) { b.classList.remove("active"); });
@@ -467,11 +549,10 @@
       var metodo = document.getElementById("movMetodo").value;
       if (!monto || monto <= 0) return alert("Ingresa un monto válido.");
       estado.movimientos.unshift({
+        id: nuevoId(), fecha: new Date().toISOString(),
         hora: new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" }),
-        tipo: tipo,
-        concepto: concepto,
-        monto: monto,
-        metodo: metodo
+        tipo: tipo, categoria: document.getElementById("movCategoria").value,
+        concepto: concepto, monto: monto, metodo: metodo
       });
       document.getElementById("movConcepto").value = "";
       document.getElementById("movMonto").value = "";
@@ -480,11 +561,7 @@
     document.getElementById("btn-ingreso").addEventListener("click", function() { registrarMov("ingreso"); });
     document.getElementById("btn-gasto").addEventListener("click", function() { registrarMov("gasto"); });
 
-    document.getElementById("btn-cierre").addEventListener("click", function() {
-      var t = calcularTotales();
-      enviarPush("CIERRE - LA CASA DEL HINCHA", "Efectivo final: $" + t.ef.toFixed(2) + "\nBanco final: $" + t.ba.toFixed(2) + "\nFiados por cobrar: $" + t.fi.toFixed(2));
-      alert("Resumen de cierre enviado.");
-    });
+    // El cierre conciliado se gestiona en el módulo POS extendido.
 
     // 6. INVENTARIO EDITABLE EN TABLA
     function limpiarFormInv() {
@@ -493,6 +570,9 @@
       document.getElementById("invUnidadesPaq").value = "";
       document.getElementById("invCostoPaq").value = "";
       document.getElementById("invPrecioUnit").value = "";
+      document.getElementById("invCategoria").value = "Otros";
+      document.getElementById("invCodigo").value = "";
+      document.getElementById("invStockMin").value = "5";
       document.getElementById("invStockActual").value = "";
       document.getElementById("invStockActualWrap").classList.add("hidden");
       document.getElementById("btn-add-inv").textContent = "+ Registrar Paquete en Stock";
@@ -508,6 +588,9 @@
       var unidPaq = parseInt(document.getElementById("invUnidadesPaq").value, 10) || 1;
       var costoPaq = parseFloat(document.getElementById("invCostoPaq").value) || 0;
       var precioUnit = parseFloat(document.getElementById("invPrecioUnit").value) || 0;
+      var categoria = document.getElementById("invCategoria").value;
+      var codigo = document.getElementById("invCodigo").value.trim();
+      var stockMin = Math.max(0, parseInt(document.getElementById("invStockMin").value, 10) || 0);
       if (!producto) return alert("Escribe el nombre del producto.");
 
       if (idx >= 0 && estado.inventario[idx]) {
@@ -518,6 +601,9 @@
           unidadesPaq: unidPaq,
           costoPaq: costoPaq,
           precioUnit: precioUnit,
+          categoria: categoria,
+          codigo: codigo,
+          stockMin: stockMin,
           cantidad: nuevoStock
         };
       } else {
@@ -526,6 +612,9 @@
           unidadesPaq: unidPaq,
           costoPaq: costoPaq,
           precioUnit: precioUnit,
+          categoria: categoria,
+          codigo: codigo,
+          stockMin: stockMin,
           cantidad: unidPaq
         });
       }
@@ -586,12 +675,13 @@
         estado.fiados[editIndex].cliente = cliente;
         estado.fiados[editIndex].detalle = detalle;
         estado.fiados[editIndex].monto = monto;
+        if (!estado.fiados[editIndex].montoInicial) estado.fiados[editIndex].montoInicial = monto;
         guardarTodo();
         limpiarFormularioFiado();
         alert("Registro de fiado actualizado.");
         enviarPush("FIADO ACTUALIZADO", "Cliente: " + cliente + "\nNuevo saldo: $" + monto.toFixed(2));
       } else {
-        estado.fiados.push({ fecha: new Date().toLocaleDateString("es-EC"), cliente: cliente, detalle: detalle, monto: monto });
+        estado.fiados.push({ id:nuevoId(), fecha: new Date().toLocaleDateString("es-EC"), creado:new Date().toISOString(), cliente: cliente, detalle: detalle, monto: monto, montoInicial: monto, pagos: [] });
         limpiarFormularioFiado();
         guardarTodo();
         var totalFiados = estado.fiados.reduce(function(a, b) { return a + Number(b.monto || 0); }, 0);
@@ -604,13 +694,12 @@
       var saldoAnterior = Number(f.monto) || 0;
       var pago = Math.min(montoPago, saldoAnterior);
       var hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
-      estado.movimientos.unshift({
-        hora: hora,
-        tipo: "ingreso",
-        concepto: (pago >= saldoAnterior ? "Pago total fiado: " : "Abono fiado: ") + f.cliente,
-        monto: pago,
-        metodo: metodo
-      });
+      var pagoRegistro = { id: nuevoId(), fecha: new Date().toISOString(), cliente: f.cliente, fiadoId: f.id || null, monto: pago, metodo: metodo, saldoAnterior: saldoAnterior, saldoNuevo: Math.max(0, saldoAnterior-pago) };
+      estado.historialPagos = estado.historialPagos || [];
+      estado.historialPagos.unshift(pagoRegistro);
+      if (!f.pagos) f.pagos = [];
+      f.pagos.unshift(pagoRegistro);
+      estado.movimientos.unshift({ id:nuevoId(), fecha: new Date().toISOString(), hora: hora, tipo: "ingreso", concepto: (pago >= saldoAnterior ? "Pago total fiado: " : "Abono fiado: ") + f.cliente, monto: pago, metodo: metodo, categoria: "cobro-fiado" });
       if (pago >= saldoAnterior) {
         estado.fiados.splice(indice, 1);
         guardarTodo();
@@ -670,11 +759,11 @@
     function exportarCSV() {
       var csv = "REPORTE - LA CASA DEL HINCHA\n";
       csv += "Fecha," + new Date().toLocaleDateString("es-EC") + "\nCaja Inicial,$" + estado.cajaInicial.toFixed(2) + "\nBanco Inicial,$" + estado.bancoInicial.toFixed(2) + "\n\n";
-      csv += "MOVIMIENTOS\nHora,Tipo,Concepto,Metodo,Monto\n";
+      csv += "MOVIMIENTOS\nFecha,Hora,Tipo,Categoria,Concepto,Metodo,Monto\n";
       estado.movimientos.forEach(function(m) {
-        csv += m.hora + "," + m.tipo + ",\"" + m.concepto + "\"," + m.metodo + ",$" + Number(m.monto).toFixed(2) + "\n";
+        csv += (m.fecha||"") + "," + m.hora + "," + m.tipo + "," + (m.categoria||"") + ",\"" + m.concepto + "\"," + m.metodo + ",$" + Number(m.monto).toFixed(2) + "\n";
       });
-      csv += "\nINVENTARIO VALORIZADO\nProducto,Stock Actual,Unid x Paquete,Costo Paquete,Precio Venta c/u,Valor Total Stock\n";
+      csv += "\nINVENTARIO VALORIZADO\nProducto,Categoria,Codigo,Stock Actual,Unid x Paquete,Costo Paquete,Precio Venta c/u,Valor Total Stock\n";
       estado.inventario.forEach(function(i) {
         var val = (Number(i.cantidad) * (Number(i.precioUnit) || 0)).toFixed(2);
         csv += "\"" + i.producto + "\"," + i.cantidad + "," + (i.unidadesPaq || 1) + ",$" + (Number(i.costoPaq) || 0).toFixed(2) + ",$" + (Number(i.precioUnit) || 0).toFixed(2) + ",$" + val + "\n";
@@ -683,10 +772,15 @@
       estado.fiados.forEach(function(f) {
         csv += f.fecha + ",\"" + f.cliente + "\",\"" + (f.detalle || "") + "\",$" + Number(f.monto).toFixed(2) + "\n";
       });
+      csv += "\nAUDITORIA\nFecha,Accion,Detalle\n"; (estado.auditoria||[]).forEach(function(x){csv += [x.fecha,x.accion,'"'+String(x.detalle||"").replace(/"/g,'""')+'"'].join(",")+"\n";});
       csv += "\nHISTORIAL DE JORNADAS\nFecha,Ventas,Gastos,Efectivo Final,Banco Final\n";
       estado.historial.forEach(function(h) {
         csv += "\"" + h.fecha + "\",$" + Number(h.ventas).toFixed(2) + ",$" + Number(h.gastos).toFixed(2) + ",$" + Number(h.efectivoFinal).toFixed(2) + ",$" + Number(h.bancoFinal).toFixed(2) + "\n";
       });
+      csv += "\nVENTAS POS\nFecha,Cliente,Detalle,Metodo,Total,Costo,Ganancia\n";
+      (estado.ventas||[]).forEach(function(v){csv += [v.fecha,v.cliente||"Mostrador",'"'+(v.detalle||"").replace(/"/g,'""')+'"',v.metodo,v.total,v.costo,v.ganancia].join(",")+"\n";});
+      csv += "\nHISTORIAL DE PAGOS FIADOS\nFecha,Cliente,Monto,Metodo,Saldo restante\n";
+      (estado.historialPagos||[]).forEach(function(p){csv += [p.fecha,p.cliente,p.monto,p.metodo,p.saldoNuevo].join(",")+"\n";});
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       a.download = "LaCasaDelHincha_" + new Date().toISOString().slice(0, 10) + ".csv";
@@ -780,7 +874,7 @@
 
         var tr = document.createElement("tr");
         tr.innerHTML =
-          '<td><strong>' + item.producto + '</strong>' + (cant <= 5 ? '<br><span class="badge-low">Stock Bajo</span>' : '') + '</td>' +
+          '<td><strong>' + item.producto + '</strong>' + (cant <= Number(item.stockMin ?? 5) ? '<br><span class="badge-low">Stock Bajo</span>' : '') + '</td>' +
           '<td><div class="stk-controls">' +
             '<button type="button" class="stk-btn btn-menos" style="background:#e2e8f0;color:#1e293b;">-</button>' +
             '<strong style="min-width:22px;text-align:center;">' + cant + '</strong>' +
@@ -813,6 +907,9 @@
           document.getElementById("invUnidadesPaq").value = uPaq;
           document.getElementById("invCostoPaq").value = cPaq;
           document.getElementById("invPrecioUnit").value = pUnit;
+          document.getElementById("invCategoria").value = item.categoria || "Otros";
+          document.getElementById("invCodigo").value = item.codigo || "";
+          document.getElementById("invStockMin").value = Number(item.stockMin ?? 5);
           document.getElementById("invStockActual").value = cant;
           document.getElementById("invStockActualWrap").classList.remove("hidden");
           document.getElementById("btn-add-inv").textContent = "💾 Guardar Cambios";
@@ -924,6 +1021,110 @@
         '</div>';
       }).join("") : '<p style="font-size:12px;color:#94a3b8;padding:8px 0;">Aún no hay jornadas archivadas.</p>';
     }
+
+
+    // 11. POS, CLIENTES, REPORTES, AUDITORIA Y RESPALDO
+    function nuevoId(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('id-'+Date.now()+'-'+Math.random().toString(16).slice(2)); }
+    var carritoPOS = [];
+    function registrarAuditoria(accion, detalle){
+      estado.auditoria = estado.auditoria || [];
+      estado.auditoria.unshift({id:nuevoId(),fecha:new Date().toISOString(),accion:accion,detalle:detalle||''});
+      if(estado.auditoria.length>500) estado.auditoria.length=500;
+    }
+    function productoPorTexto(valor){
+      var q=(valor||'').trim().toLowerCase();
+      return estado.inventario.find(function(p){return (p.producto||'').toLowerCase()===q || (p.codigo||'').toLowerCase()===q;}) || null;
+    }
+    function precioLinea(item){return Number(item.precioUnit)||0;}
+    function renderPOS(){
+      var dl=document.getElementById('posProductos'); if(!dl)return;
+      dl.innerHTML=estado.inventario.map(function(p){return '<option value="'+String(p.producto||'').replace(/"/g,'&quot;')+'">';}).join('');
+      var catalogo=document.getElementById('posCatalogo'); catalogo.innerHTML='';
+      estado.inventario.filter(function(p){return Number(p.cantidad)>0;}).slice(0,12).forEach(function(p){var b=document.createElement('button');b.type='button';b.className='pill-btn';b.textContent=p.producto+' $'+precioLinea(p).toFixed(2);b.onclick=function(){agregarCarrito(p,1);};catalogo.appendChild(b);});
+      var box=document.getElementById('posCarrito'); box.innerHTML='';
+      if(!carritoPOS.length) box.innerHTML='<p class="muted">Aún no hay productos.</p>';
+      carritoPOS.forEach(function(c,i){var d=document.createElement('div');d.className='cart-row';d.innerHTML='<div><strong>'+c.producto+'</strong><div class="muted">'+c.cantidad+' × $'+c.precio.toFixed(2)+'</div></div><div class="cart-actions"><strong>$'+(c.cantidad*c.precio).toFixed(2)+'</strong><button type="button" class="menos">−</button><button type="button" class="mas">+</button><button type="button" class="quita">×</button></div>';d.querySelector('.menos').onclick=function(){c.cantidad=Math.max(1,c.cantidad-1);renderPOS();};d.querySelector('.mas').onclick=function(){if(c.cantidad+1>c.stockDisponible)return alert('Stock insuficiente.');c.cantidad++;renderPOS();};d.querySelector('.quita').onclick=function(){carritoPOS.splice(i,1);renderPOS();};box.appendChild(d);});
+      var total=carritoPOS.reduce(function(a,c){return a+c.cantidad*c.precio;},0);document.getElementById('posTotal').textContent='$'+total.toFixed(2);
+      var sel=document.getElementById('posCliente');var elegido=sel.value;sel.innerHTML='<option value="">Venta mostrador</option>'+(estado.clientes||[]).map(function(c){return '<option value="'+c.id+'">'+c.nombre+'</option>';}).join('');sel.value=elegido;
+      var recent=document.getElementById('posVentasRecientes');recent.innerHTML='';(estado.ventas||[]).slice(0,8).forEach(function(v){var d=document.createElement('div');d.style.cssText='padding:8px 0;border-bottom:1px solid #e2e8f0';d.innerHTML='<strong>$'+Number(v.total).toFixed(2)+'</strong> · '+(v.cliente||'Mostrador')+'<div class="muted">'+new Date(v.fecha).toLocaleString('es-EC')+' · '+v.metodo+'</div><button type="button" class="btn-sm recibo" style="background:#dcfce7;border:0;margin-top:5px">📲 Enviar comprobante</button>';d.querySelector('.recibo').onclick=function(){enviarReciboWhatsApp(v);};recent.appendChild(d);});if(!recent.children.length)recent.innerHTML='<p class="muted">Todavía no hay ventas POS.</p>';
+      actualizarCambioPOS();
+    }
+    function agregarCarrito(p,cant){
+      cant=Math.max(1,parseInt(cant,10)||1);var existente=carritoPOS.find(function(c){return c.productoId===p.id;});
+      if(!p.id)p.id=nuevoId();var actual=existente?existente.cantidad:0;if(actual+cant>Number(p.cantidad))return alert('Stock insuficiente para '+p.producto+'. Disponible: '+p.cantidad);
+      if(existente)existente.cantidad+=cant;else carritoPOS.push({productoId:p.id,producto:p.producto,cantidad:cant,precio:precioLinea(p),costoUnit:(Number(p.costoPaq)||0)/(Number(p.unidadesPaq)||1),stockDisponible:Number(p.cantidad)});
+      renderPOS();
+    }
+    document.getElementById('btn-pos-add').addEventListener('click',function(){var p=productoPorTexto(document.getElementById('posBuscar').value);if(!p)return alert('No encontré ese producto. Regístralo en Inventario o revisa el código.');agregarCarrito(p,document.getElementById('posCantidad').value);document.getElementById('posBuscar').value='';document.getElementById('posCantidad').value='1';});
+    document.getElementById('btn-pos-vaciar').addEventListener('click',function(){carritoPOS=[];renderPOS();});
+    document.getElementById('posRecibido').addEventListener('input',actualizarCambioPOS);
+    document.getElementById('posMetodo').addEventListener('change',actualizarCambioPOS);
+    function actualizarCambioPOS(){var total=carritoPOS.reduce(function(a,c){return a+c.cantidad*c.precio;},0);var recibido=Number(document.getElementById('posRecibido').value)||0;document.getElementById('posCambio').textContent=document.getElementById('posMetodo').value==='efectivo'&&recibido>0?'Cambio: $'+Math.max(0,recibido-total).toFixed(2):'';}
+    document.getElementById('btn-pos-cobrar').addEventListener('click',function(){
+      if(!carritoPOS.length)return alert('Agrega productos al carrito.');
+      var metodo=document.getElementById('posMetodo').value, total=carritoPOS.reduce(function(a,c){return a+c.cantidad*c.precio;},0);
+      var recibido=Number(document.getElementById('posRecibido').value)||0;if(metodo==='efectivo'&&recibido>0&&recibido<total)return alert('El efectivo recibido no cubre el total.');
+      var cliente=(estado.clientes||[]).find(function(c){return c.id===document.getElementById('posCliente').value;});
+      for(var c of carritoPOS){var p=estado.inventario.find(function(x){return x.id===c.productoId||x.producto===c.producto;});if(!p||Number(p.cantidad)<c.cantidad)return alert('Stock insuficiente de '+c.producto+'. Actualiza el carrito.');}
+      var costo=carritoPOS.reduce(function(a,c){return a+c.cantidad*c.costoUnit;},0), detalle=carritoPOS.map(function(c){return c.cantidad+' × '+c.producto;}).join(', '), venta={id:nuevoId(),fecha:new Date().toISOString(),cliente:cliente?cliente.nombre:'Mostrador',clienteId:cliente?cliente.id:null,detalle:detalle,items:carritoPOS.map(function(c){return Object.assign({},c);}),metodo:metodo,total:total,costo:costo,ganancia:total-costo};
+      carritoPOS.forEach(function(c){var p=estado.inventario.find(function(x){return x.id===c.productoId||x.producto===c.producto;});p.cantidad=Number(p.cantidad)-c.cantidad;});
+      estado.ventas=estado.ventas||[];estado.ventas.unshift(venta);
+      if(metodo==='fiado'){
+        if(!cliente){var nom=prompt('Nombre del cliente para registrar el fiado:');if(!nom){carritoPOS.forEach(function(c){var p=estado.inventario.find(function(x){return x.producto===c.producto;});if(p)p.cantidad+=c.cantidad;});estado.ventas.shift();return alert('Venta cancelada. Selecciona o registra un cliente para fiar.');}cliente={id:nuevoId(),nombre:nom,telefono:'',nota:''};estado.clientes.push(cliente);}
+        estado.fiados.push({id:nuevoId(),fecha:new Date().toLocaleDateString('es-EC'),creado:new Date().toISOString(),cliente:cliente.nombre,clienteId:cliente.id,detalle:detalle,monto:total,montoInicial:total,pagos:[],ventaId:venta.id});
+      }else{
+        estado.movimientos.unshift({id:nuevoId(),fecha:new Date().toISOString(),hora:new Date().toLocaleTimeString('es-EC'),tipo:'ingreso',concepto:'Venta POS: '+detalle,monto:total,metodo:metodo,categoria:'venta-pos',ventaId:venta.id});
+      }
+      registrarAuditoria('Venta POS',detalle+' · $'+total.toFixed(2));carritoPOS=[];document.getElementById('posRecibido').value='';guardarTodo();renderPOS();if(cliente&&cliente.telefono&&confirm('Venta registrada. ¿Enviar comprobante por WhatsApp a '+cliente.nombre+'?'))enviarReciboWhatsApp(venta);else alert('Venta registrada correctamente. Total: $'+total.toFixed(2)+(metodo==='fiado'?' (fiado)':''));
+    });
+    function enviarReciboWhatsApp(v){var cli=(estado.clientes||[]).find(function(c){return c.id===v.clienteId;});var telefono=cli&&cli.telefono?cli.telefono.replace(/\D/g,''):'';var msg='*LA CASA DEL HINCHA* ⚽\nComprobante de venta\nFecha: '+new Date(v.fecha).toLocaleString('es-EC')+'\nCliente: '+(v.cliente||'Mostrador')+'\nDetalle: '+v.detalle+'\nTotal: $'+Number(v.total).toFixed(2)+'\nForma de pago: '+v.metodo+'\n¡Gracias por tu compra!';window.open('https://wa.me/'+telefono+'?text='+encodeURIComponent(msg),'_blank');}
+    document.getElementById('btn-gasto-fijo-add').addEventListener('click',function(){var n=document.getElementById('gastoFijoNombre').value.trim(),m=Number(document.getElementById('gastoFijoMonto').value),met=document.getElementById('gastoFijoMetodo').value;if(!n||m<=0)return alert('Ingresa un concepto y monto válido.');estado.gastosFijos=estado.gastosFijos||[];estado.gastosFijos.push({id:nuevoId(),nombre:n,monto:m,metodo:met});registrarAuditoria('Plantilla de gasto creada',n);document.getElementById('gastoFijoNombre').value='';document.getElementById('gastoFijoMonto').value='';guardarTodo();renderGastosFijos();});
+    function renderGastosFijos(){var box=document.getElementById('listaGastosFijos');if(!box)return;box.innerHTML='';(estado.gastosFijos||[]).forEach(function(g,i){var d=document.createElement('div');d.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #e2e8f0;gap:6px';d.innerHTML='<div><strong>'+g.nombre+'</strong><div class="muted">$'+Number(g.monto).toFixed(2)+' · '+g.metodo+'</div></div><div style="display:flex;gap:4px"><button class="btn-sm aplicar" style="background:#fee2e2;border:0">Registrar gasto</button><button class="btn-sm borrar" style="background:#f1f5f9;border:0">×</button></div>';d.querySelector('.aplicar').onclick=function(){if(!confirm('¿Registrar '+g.nombre+' por $'+Number(g.monto).toFixed(2)+' como gasto de hoy?'))return;estado.movimientos.unshift({id:nuevoId(),fecha:new Date().toISOString(),hora:new Date().toLocaleTimeString('es-EC'),tipo:'gasto',categoria:'gasto-recurrente',concepto:g.nombre,monto:Number(g.monto),metodo:g.metodo});registrarAuditoria('Gasto recurrente registrado',g.nombre+' $'+g.monto);guardarTodo();};d.querySelector('.borrar').onclick=function(){if(confirm('¿Eliminar plantilla '+g.nombre+'?')){estado.gastosFijos.splice(i,1);guardarTodo();renderGastosFijos();}};box.appendChild(d);});if(!box.children.length)box.innerHTML='<p class="muted">No hay gastos frecuentes guardados.</p>'; }
+    function limpiarCliente(){document.getElementById('cliEditId').value='';document.getElementById('cliNombre').value='';document.getElementById('cliTelefono').value='';document.getElementById('cliNota').value='';}
+    document.getElementById('btn-cli-cancel').addEventListener('click',limpiarCliente);
+    document.getElementById('btn-cli-save').addEventListener('click',function(){var id=document.getElementById('cliEditId').value,n=document.getElementById('cliNombre').value.trim();if(!n)return alert('Escribe el nombre del cliente.');var obj={id:id||nuevoId(),nombre:n,telefono:document.getElementById('cliTelefono').value.trim(),nota:document.getElementById('cliNota').value.trim()};var idx=(estado.clientes||[]).findIndex(function(c){return c.id===id;});if(idx>=0)estado.clientes[idx]=obj;else{estado.clientes=estado.clientes||[];estado.clientes.push(obj);}registrarAuditoria(idx>=0?'Edición cliente':'Alta cliente',n);limpiarCliente();guardarTodo();});
+    document.getElementById('cliBuscar').addEventListener('input',renderClientes);
+    function renderClientes(){var q=(document.getElementById('cliBuscar').value||'').toLowerCase(),box=document.getElementById('listaClientes');box.innerHTML='';(estado.clientes||[]).filter(function(c){return (c.nombre+' '+(c.telefono||'')).toLowerCase().includes(q);}).forEach(function(c){var deuda=(estado.fiados||[]).filter(function(f){return f.clienteId===c.id||f.cliente===c.nombre;}).reduce(function(a,f){return a+Number(f.monto||0);},0);var d=document.createElement('div');d.style.cssText='padding:10px 0;border-bottom:1px solid #e2e8f0';d.innerHTML='<strong>'+c.nombre+'</strong><div class="muted">'+(c.telefono||'Sin teléfono')+' · Saldo: $'+deuda.toFixed(2)+'</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn-sm edit" style="background:#e0f2fe;border:0">Editar</button><button class="btn-sm wa" style="background:#dcfce7;border:0">WhatsApp</button><button class="btn-sm del" style="background:#fee2e2;border:0">Eliminar</button></div>';d.querySelector('.edit').onclick=function(){document.getElementById('cliEditId').value=c.id;document.getElementById('cliNombre').value=c.nombre;document.getElementById('cliTelefono').value=c.telefono||'';document.getElementById('cliNota').value=c.nota||'';};d.querySelector('.wa').onclick=function(){if(c.telefono)window.open('https://wa.me/'+c.telefono.replace(/\D/g,'')+'?text='+encodeURIComponent('Hola '+c.nombre+', te saludamos de La Casa del Hincha.'),'_blank');else alert('Agrega el teléfono con código de país.');};d.querySelector('.del').onclick=function(){if(deuda>0)return alert('No puedes eliminar un cliente con saldo pendiente.');if(confirm('¿Eliminar cliente '+c.nombre+'?')){estado.clientes=estado.clientes.filter(function(x){return x.id!==c.id;});guardarTodo();}};box.appendChild(d);});if(!box.children.length)box.innerHTML='<p class="muted">No hay clientes registrados.</p>';}
+    function renderPagos(){var box=document.getElementById('listaPagosFiado');if(!box)return;box.innerHTML=(estado.historialPagos||[]).slice(0,30).map(function(p){return '<div style="padding:7px 0;border-bottom:1px solid #e2e8f0"><strong>'+p.cliente+'</strong> · +$'+Number(p.monto).toFixed(2)+' <span class="tag">'+p.metodo+'</span><div class="muted">'+new Date(p.fecha).toLocaleString('es-EC')+' · saldo restante $'+Number(p.saldoNuevo).toFixed(2)+'</div></div>';}).join('')||'<p class="muted">Aún no hay pagos registrados.</p>';}
+    function renderAuditoria(){var box=document.getElementById('listaAuditoria');if(!box)return;box.innerHTML=(estado.auditoria||[]).slice(0,40).map(function(a){return '<div style="padding:7px 0;border-bottom:1px solid #e2e8f0"><strong>'+a.accion+'</strong><div class="muted">'+new Date(a.fecha).toLocaleString('es-EC')+' · '+a.detalle+'</div></div>';}).join('')||'<p class="muted">Aún no hay actividad registrada.</p>'; }
+    function generarReporte(){var desde=document.getElementById('repDesde').value, hasta=document.getElementById('repHasta').value;function dentro(fecha){var d=String(fecha||'').slice(0,10);return (!desde||d>=desde)&&(!hasta||d<=hasta);}var ventas=(estado.ventas||[]).filter(function(v){return dentro(v.fecha);});var mov=(estado.movimientos||[]).filter(function(m){return dentro(m.fecha||new Date().toISOString());});var total=ventas.reduce(function(a,v){return a+Number(v.total||0);},0),costo=ventas.reduce(function(a,v){return a+Number(v.costo||0);},0),gastos=mov.filter(function(m){return m.tipo==='gasto';}).reduce(function(a,m){return a+Number(m.monto||0);},0);document.getElementById('repVentas').textContent='$'+total.toFixed(2);document.getElementById('repCosto').textContent='$'+costo.toFixed(2);document.getElementById('repGanancia').textContent='$'+(total-costo).toFixed(2);document.getElementById('repGastos').textContent='$'+gastos.toFixed(2);document.getElementById('repDetalle').innerHTML='<p class="muted">Ventas POS: '+ventas.length+' · Margen bruto estimado: '+(total?((total-costo)/total*100).toFixed(1):'0.0')+'% · Gastos registrados: '+mov.filter(function(m){return m.tipo==='gasto';}).length+'</p><p style="font-size:12px;margin-top:8px">Ganancia neta estimada después de gastos: <strong>$'+(total-costo-gastos).toFixed(2)+'</strong></p>';}
+    document.getElementById('btn-reporte').addEventListener('click',generarReporte);
+    function renderStockBajo(){var bajo=(estado.inventario||[]).filter(function(p){return Number(p.cantidad)<=Number(p.stockMin??5);});document.getElementById('repStockBajo').innerHTML=bajo.map(function(p){return '<div style="padding:7px 0;border-bottom:1px solid #e2e8f0"><strong>'+p.producto+'</strong> · '+p.cantidad+' unidades <span class="badge-low">Reponer</span></div>';}).join('')||'<p class="muted">No hay alertas de stock.</p>';}
+    function exportarRespaldo(){var blob=new Blob([JSON.stringify({app:'La Casa del Hincha Control',version:2,exportado:new Date().toISOString(),estado:estado},null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Respaldo_LaCasaDelHincha_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);}
+    function importarRespaldo(file){var r=new FileReader();r.onload=function(){try{var obj=JSON.parse(r.result),d=obj.estado||obj;if(!d||!Array.isArray(d.inventario)||!Array.isArray(d.movimientos))throw Error('Formato no reconocido');if(!confirm('Esto reemplazará los datos actuales de este dispositivo. ¿Continuar?'))return;Object.keys(d).forEach(function(k){estado[k]=d[k];});registrarAuditoria('Restauración de respaldo',file.name);guardarTodo();alert('Respaldo restaurado.');}catch(e){alert('No se pudo importar: '+e.message);}};r.readAsText(file);}
+    // Acciones de respaldo en Ajustes, creadas sin alterar el diseño base.
+    (function(){var card=document.createElement('section');card.className='card';card.innerHTML='<div class="card-title"><span>🛡️ Copia de seguridad y datos</span></div><p class="muted" style="margin-bottom:8px">Descarga una copia completa o restaura un archivo JSON. Guarda copias periódicas fuera del teléfono.</p><div class="grid-2"><button id="btn-backup" class="btn btn-navy" type="button">⬇️ Exportar respaldo</button><button id="btn-importar" class="btn btn-gray" type="button">⬆️ Importar respaldo</button></div><input id="archivoRespaldo" type="file" accept="application/json,.json" class="hidden"><p class="muted" style="margin-top:8px">Sincronización: guarda primero en este dispositivo y luego intenta Firebase. Si no hay Internet, los cambios quedan pendientes localmente.</p><div id="estadoSync" class="muted"></div>';document.getElementById('tab-config').appendChild(card);document.getElementById('btn-backup').onclick=exportarRespaldo;document.getElementById('btn-importar').onclick=function(){document.getElementById('archivoRespaldo').click();};document.getElementById('archivoRespaldo').onchange=function(e){if(e.target.files[0])importarRespaldo(e.target.files[0]);};})();
+    // Mejoras de cierre: comparar conteo real con saldo esperado.
+    document.getElementById('cierreEfectivo').addEventListener('input',actualizarComparacionCierre);document.getElementById('cierreBanco').addEventListener('input',actualizarComparacionCierre);
+    function actualizarComparacionCierre(){var t=calcularTotales(),ef=document.getElementById('cierreEfectivo').value,ba=document.getElementById('cierreBanco').value;var txt=[];if(ef!=='')txt.push('Diferencia efectivo: $'+(Number(ef)-t.ef).toFixed(2));if(ba!=='')txt.push('Diferencia banco: $'+(Number(ba)-t.ba).toFixed(2));document.getElementById('cierreComparacion').textContent=txt.join(' · ');}
+    // Sustituir cierre para guardar conciliación y auditoría.
+    document.getElementById('btn-cierre').addEventListener('click',function(){var t=calcularTotales(),ef=document.getElementById('cierreEfectivo').value,ba=document.getElementById('cierreBanco').value;var realEf=ef===''?t.ef:Number(ef),realBa=ba===''?t.ba:Number(ba);var resumen='Esperado efectivo: $'+t.ef.toFixed(2)+' | contado: $'+realEf.toFixed(2)+' | diferencia: $'+(realEf-t.ef).toFixed(2)+'\nEsperado banco: $'+t.ba.toFixed(2)+' | verificado: $'+realBa.toFixed(2)+' | diferencia: $'+(realBa-t.ba).toFixed(2)+'\nFiados pendientes: $'+t.fi.toFixed(2);estado.ultimoCierre={fecha:new Date().toISOString(),esperadoEfectivo:t.ef,realEfectivo:realEf,diferenciaEfectivo:realEf-t.ef,esperadoBanco:t.ba,realBanco:realBa,diferenciaBanco:realBa-t.ba,fiados:t.fi};registrarAuditoria('Cierre de caja',resumen);guardarTodo();enviarPush('CIERRE - LA CASA DEL HINCHA',resumen);alert('Cierre guardado y notificación enviada (si hay conexión).\n'+resumen);});
+    // Fecha por defecto para reportes.
+    (function(){var hoy=new Date().toISOString().slice(0,10);document.getElementById('repDesde').value=hoy;document.getElementById('repHasta').value=hoy;})();
+    // Registrar IDs estables para elementos heredados y habilitar sincronización local/offline.
+    ['inventario','fiados','movimientos','ventas','clientes'].forEach(function(k){(estado[k]||[]).forEach(function(x){if(!x.id)x.id=nuevoId();});});
+    var guardarOriginal=guardarTodo;
+    // Guardado local siempre prioritario; muestra el estado de conexión.
+    function guardarIndexedDB(snapshot){return new Promise(function(resolve){if(!('indexedDB' in window)){resolve();return;}var req=indexedDB.open('LaCasaDelHinchaDB',1);req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains('datos'))req.result.createObjectStore('datos');};req.onsuccess=function(){var db=req.result,tx=db.transaction('datos','readwrite');tx.objectStore('datos').put(snapshot,'estado');tx.oncomplete=function(){db.close();resolve();};tx.onerror=function(){db.close();resolve();};};req.onerror=function(){resolve();};});}
+    function cargarIndexedDB(){return new Promise(function(resolve){if(!('indexedDB' in window)){resolve(null);return;}var req=indexedDB.open('LaCasaDelHinchaDB',1);req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains('datos'))req.result.createObjectStore('datos');};req.onsuccess=function(){var db=req.result,tx=db.transaction('datos','readonly'),get=tx.objectStore('datos').get('estado');get.onsuccess=function(){db.close();resolve(get.result||null);};get.onerror=function(){db.close();resolve(null);};};req.onerror=function(){resolve(null);};});}
+    guardarTodo=function(){var copia=JSON.parse(JSON.stringify(estado));localStorage.setItem('casaHinchaData',JSON.stringify(copia));renderizar();var el=document.getElementById('estadoSync');if(el)el.textContent=navigator.onLine?'Guardado en el dispositivo · sincronizando…':'Guardado en el dispositivo · sin conexión';return guardarIndexedDB(copia).then(function(){if(!navigator.onLine)throw Error('offline');return fetch(DB_BASE+'/kioskoHincha_8788.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(copia)});}).then(function(r){if(!r.ok)throw Error('Firebase '+r.status);if(el)el.textContent='Guardado en el dispositivo y sincronizado con Firebase';}).catch(function(){if(el)el.textContent='Guardado local (IndexedDB) · pendiente de sincronización';});};
+    // Recupera IndexedDB antes de depender de la nube; migra automáticamente datos antiguos de localStorage.
+    cargarIndexedDB().then(function(idb){if(idb){Object.keys(idb).forEach(function(k){estado[k]=idb[k];});localStorage.setItem('casaHinchaData',JSON.stringify(estado));renderizar();}else guardarIndexedDB(estado);});
+    // Sobrescribir la carga inicial para que un fallo de red nunca borre datos locales.
+    var cargarFirebaseOriginal=cargarFirebase;
+    cargarFirebase=function(){var local=JSON.parse(localStorage.getItem('casaHinchaData')||'null');fetch(DB_BASE+'/.json').then(function(r){if(!r.ok)throw Error('red');return r.json();}).then(function(root){var d=root&&(root.kioskoHincha_8788||root.kioskoHincha);if(!d)return;if(local){['inventario','movimientos','fiados','historial','compras','ventas','clientes','historialPagos','auditoria','gastosFijos'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];if(!Array.isArray(local[k]))local[k]=[];var map=new Map();d[k].concat(local[k]).forEach(function(x){var id=x.id||JSON.stringify(x);map.set(id,x);});d[k]=Array.from(map.values());});}Object.keys(d).forEach(function(k){estado[k]=d[k];});localStorage.setItem('casaHinchaData',JSON.stringify(estado));renderizar();guardarTodo();}).catch(function(){if(local){Object.keys(local).forEach(function(k){estado[k]=local[k];});renderizar();}var el=document.getElementById('estadoSync');if(el)el.textContent='Modo sin conexión · datos locales';});};
+    document.getElementById('btn-sync').onclick=function(){cargarFirebase();};
+    window.addEventListener('online',function(){cargarFirebase();});
+    // Lector de código de barras con BarcodeDetector cuando el navegador lo soporta.
+    (function(){var wrap=document.createElement('div');wrap.id='barcodeModal';wrap.className='hidden';wrap.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px';wrap.innerHTML='<div style="background:white;padding:16px;border-radius:16px;width:100%;max-width:420px"><strong>Escanear código</strong><video id="barcodeVideo" autoplay playsinline style="width:100%;margin:10px 0;border-radius:10px"></video><p id="barcodeMsg" class="muted"></p><button id="barcodeClose" class="btn btn-gray" type="button">Cerrar</button></div>';document.body.appendChild(wrap);var stream=null,frame=null;function cerrar(){wrap.classList.add('hidden');if(stream)stream.getTracks().forEach(function(t){t.stop();});stream=null;if(frame)cancelAnimationFrame(frame);}document.getElementById('barcodeClose').onclick=cerrar;document.getElementById('btn-scan-barcode').onclick=async function(){if(!('BarcodeDetector' in window))return alert('Este navegador no admite lectura de códigos de barras por cámara. Puedes usar un lector Bluetooth/USB o escribir el código.');try{var detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});var video=document.getElementById('barcodeVideo');video.srcObject=stream;wrap.classList.remove('hidden');async function buscar(){if(wrap.classList.contains('hidden'))return;try{var codes=await detector.detect(video);if(codes.length){document.getElementById('invCodigo').value=codes[0].rawValue;cerrar();return;}}catch(e){}frame=requestAnimationFrame(buscar);}video.onloadedmetadata=buscar;}catch(e){alert('No se pudo abrir la cámara. Revisa el permiso del navegador.');cerrar();}};})();
+    // Service worker para caché offline en alojamiento HTTPS (GitHub Pages).
+    if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(e){console.log('SW no disponible',e);});});}
+    // Extend renderizado principal sin reescribir las pantallas originales.
+    var renderizarOriginal=renderizar;
+    renderizar=function(){renderizarOriginal();renderPOS();renderClientes();renderPagos();renderStockBajo();renderGastosFijos();renderAuditoria();generarReporte();};
+    // Compras manuales y gastos quedan auditados.
+    var registrarMovOriginal=registrarMov;
+    registrarMov=function(tipo){var detalle=document.getElementById('movConcepto').value||'Movimiento manual';registrarMovOriginal(tipo);registrarAuditoria(tipo==='ingreso'?'Ingreso manual':'Gasto',detalle);guardarTodo();};
 
     renderizar();
   </script>
