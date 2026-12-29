@@ -504,16 +504,22 @@
 
     // 3. NOTIFICACIONES NTFY
     function enviarPush(titulo, mensaje, unixTimestamp) {
-      var canal = (estado.canalNtfy || "lchkioskouio2026").trim();
-      var hdrs = { "Title": titulo.replace(/[^\x20-\x7E]/g, "") };
-      if (unixTimestamp) hdrs["X-At"] = String(unixTimestamp);
-      return fetch("https://ntfy.sh/" + encodeURIComponent(canal), {
-        method: "POST",
-        body: mensaje,
-        headers: hdrs
-      }).then(function(r) { return r.ok; }).catch(function() { return false; });
-    }
-
+  var canal = (estado.canalNtfy || "lchkioskouio2026")
+    .trim()
+    .replace(/^https?:\/\/ntfy\.sh\//i, "");
+  var params = new URLSearchParams({ title: titulo });
+  if (unixTimestamp) params.set("at", String(unixTimestamp));
+  var url = "https://ntfy.sh" + encodeURIComponent(canal) + "?" + params.toString();
+  return fetch(url, {
+    method: "POST",
+    body: mensaje
+  }).then(function(r) {
+    return r.ok;
+  }).catch(function(err) {
+    console.error("Error ntfy:", err);
+    return false;
+  });
+}
     // 4. TABS NAVIGATION
     var navBtns = document.querySelectorAll(".nav-btn");
     navBtns.forEach(function(btn) {
