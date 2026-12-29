@@ -509,7 +509,7 @@
     .replace(/^https?:\/\/ntfy\.sh\//i, "");
   var params = new URLSearchParams({ title: titulo });
   if (unixTimestamp) params.set("at", String(unixTimestamp));
-  var url = "https://ntfy.sh" + encodeURIComponent(canal) + "?" + params.toString();
+    var url = "https://ntfy.sh/" + encodeURIComponent(canal) + "?" + params.toString();
   return fetch(url, {
     method: "POST",
     body: mensaje
